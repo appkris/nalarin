@@ -1,0 +1,26 @@
+{
+  "name": "appvkotest-backend",
+  "version": "1.0.0",
+  "description": "Backend API & Procedural Question Generator for Elementary School Psychotest App (Level 0-10)",
+  "main": "dist/index.js",
+  "scripts": {
+    "dev": "ts-node src/index.ts",
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "test": "node --test dist/tests/*.test.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.21.2",
+    "uuid": "^11.0.5"
+  },
+  "devDependencies": {
+    "@types/cors": "^2.8.17",
+    "@types/express": "^5.0.0",
+    "@types/node": "^22.10.2",
+    "@types/uuid": "^10.0.0",
+    "playwright": "^1.65.2",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.7.2"
+  }
+}

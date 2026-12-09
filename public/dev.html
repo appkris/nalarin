@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nalarin — Dev Question Inspector</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: #F8FAFC; color: #0F172A; padding: 24px; }
+    .wrap { max-width: 860px; margin: 0 auto; }
+    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+    h1 { font-size: 20px; margin: 0; }
+    .badge { font-size: 12px; padding: 4px 10px; border-radius: 999px; background: #E0E7FF; color: #1E3A8A; font-weight: 600; }
+    .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; background: #FFF; padding: 16px; border: 1px solid #E2E8F0; border-radius: 10px; margin-bottom: 20px; }
+    label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #475569; font-weight: 600; }
+    select, input { padding: 8px 10px; border: 1px solid #CBD5E1; border-radius: 6px; font-size: 14px; background: #FFF; }
+    button { padding: 10px 16px; border: none; border-radius: 6px; background: #1E40AF; color: #FFF; font-weight: 600; cursor: pointer; align-self: end; }
+    button:hover { background: #1E3A8A; }
+    .card { background: #FFF; border: 1px solid #E2E8F0; border-radius: 10px; padding: 16px; margin-bottom: 12px; }
+    .meta { font-size: 12px; color: #64748B; margin-bottom: 6px; }
+    .prompt { font-size: 16px; font-weight: 600; margin-bottom: 10px; }
+    .opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px; margin-bottom: 10px; }
+    .opt { padding: 8px 10px; border: 1px solid #E2E8F0; border-radius: 6px; font-size: 14px; }
+    .opt.correct { background: #ECFDF5; border-color: #10B981; color: #065F46; font-weight: 600; }
+    .exp { font-size: 13px; color: #334155; background: #F1F5F9; padding: 8px 10px; border-radius: 6px; }
+    .err { color: #991B1B; background: #FEE2E2; padding: 12px; border-radius: 8px; margin-bottom: 12px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>Nalarin — Dev Question Inspector</h1>
+      <span id="healthBadge" class="badge">Memeriksa server...</span>
+    </header>
+
+    <div class="controls">
+      <label>Jenjang (Stage)
+        <select id="stage">
+          <option>SD</option><option>SMP</option><option>SMA</option><option>KULIAH</option><option>KERJA</option>
+        </select>
+      </label>
+      <label>Kategori
+        <select id="category">
+          <option>COGNITIVE</option><option>ACCURACY</option><option>PROJECTIVE</option><option>SITUATIONAL</option>
+        </select>
+      </label>
+      <label>Level (0–10)
+        <input id="level" type="number" min="0" max="10" value="0" />
+      </label>
+      <label>Jumlah Soal (1–10)
+        <input id="count" type="number" min="1" max="10" value="5" />
+      </label>
+      <label>Seed (opsional)
+        <input id="seed" type="text" placeholder="Acak jika kosong" />
+      </label>
+      <button id="btnLoad">Generate Preview</button>
+    </div>
+
+    <div id="output"></div>
+  </div>
+
+  <script>
+    const out = document.getElementById('output');
+    const healthBadge = document.getElementById('healthBadge');
+
+    async function checkHealth() {
+      try {
+        const res = await fetch('/health');
+        const data = await res.json();
+        healthBadge.textContent = data.status === 'ok' ? 'Server OK' : 'Server Error';
+      } catch {
+        healthBadge.textContent = 'Offline';
+      }
+    }
+
+    async function loadPreview() {
+      const params = new URLSearchParams({
+        stage: document.getElementById('stage').value,
+        category: document.getElementById('category').value,
+        level: document.getElementById('level').value,
+        count: document.getElementById('count').value,
+      });
+      const seed = document.getElementById('seed').value.trim();
+      if (seed) params.set('seed', seed);
+
+      out.innerHTML = '<div class="meta">Memuat soal...</div>';
+      try {
+        const res = await fetch('/api/dev/preview?' + params.toString());
+        if (!res.ok) throw new Error('Endpoint /api/dev/preview tidak aktif (pastikan NODE_ENV != production).');
+        const data = await res.json();
+        out.innerHTML = data.questions.map((q, idx) => {
+          const optsHtml = (q.options || []).map((o, i) => {
+            const cls = o === q.correctAnswer ? 'opt correct' : 'opt';
+            return `<div class="${cls}">${String.fromCharCode(65 + i)}. ${o}</div>`;
+          }).join('');
+          const expHtml = q.explanation ? `<div class="exp">Pembahasan: ${q.explanation}</div>` : '';
+          const timeMeta = q.timeLimitSeconds ? ` · Batas waktu: ${q.timeLimitSeconds}d` : '';
+          return `
+            <div class="card">
+              <div class="meta">#${idx + 1} · ${q.stage} · ${q.category} · Lv ${q.level} · ${q.type}${timeMeta}</div>
+              <div class="prompt">${q.promptText}</div>
+              ${optsHtml ? `<div class="opts">${optsHtml}</div>` : ''}
+              ${expHtml}
+            </div>
+          `;
+        }).join('');
+      } catch (err) {
+        out.innerHTML = `<div class="err">${err.message}</div>`;
+      }
+    }
+
+    document.getElementById('btnLoad').addEventListener('click', loadPreview);
+    checkHealth();
+    loadPreview();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1015 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AppVkoTest — Latihan Psikotes Bertahap</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --bg: #F8FAFC;
+      --card: #FFFFFF;
+      --ink: #0F172A;
+      --muted: #475569;
+      --line: #E2E8F0;
+      --accent: #1E40AF;
+      --on-accent: #FFFFFF;
+      --soft: #EFF6FF;
+      --accent-ink: #1E3A8A;
+      --exp-bar: #2563EB;
+      --cat-cog: #1E40AF;
+      --cat-acc: #0F766E;
+      --cat-pro: #475569;
+      --cat-sit: #334155;
+      --err-bg: #FEE2E2;
+      --err-ink: #991B1B;
+      --r-card: 12px;
+      --r-btn: 8px;
+      --font: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+      --title-w: 600;
+      --q-size: 18px;
+      --opt-size: 16px;
+    }
+
+    body[data-theme="dark"] {
+      --bg: #0B1120;
+      --card: #111827;
+      --ink: #F1F5F9;
+      --muted: #94A3B8;
+      --line: #1F2937;
+      --soft: #1E293B;
+      --accent-ink: #BFDBFE;
+      --accent: #60A5FA;
+      --on-accent: #0B1120;
+      --exp-bar: #60A5FA;
+      --cat-cog: #60A5FA;
+      --cat-acc: #34D399;
+      --cat-pro: #94A3B8;
+      --cat-sit: #CBD5E1;
+      --err-bg: #450A0A;
+      --err-ink: #FECACA;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: var(--font);
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      display: flex;
+      justify-content: center;
+      padding: 16px;
+      min-height: 100vh;
+      transition: background .2s, color .2s;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 500px;
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--r-card);
+      padding: 20px;
+      margin-bottom: 14px;
+    }
+
+    h1,
+    h2 {
+      margin: 0 0 8px;
+      font-weight: var(--title-w);
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 14px;
+      margin: 0 0 12px;
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .btn {
+      width: 100%;
+      min-height: 56px;
+      padding: 14px 16px;
+      border: none;
+      border-radius: var(--r-btn);
+      font-size: var(--opt-size);
+      font-weight: 700;
+      cursor: pointer;
+      margin-bottom: 12px;
+      background: var(--accent);
+      color: var(--on-accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn.soft {
+      background: var(--soft);
+      color: var(--accent-ink);
+      border: 1px solid var(--line);
+    }
+
+    .btn:disabled {
+      background: var(--soft);
+      color: var(--muted);
+      border: 1px solid var(--line);
+      opacity: 1;
+      cursor: not-allowed;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      gap: 8px;
+    }
+
+    .pill {
+      background: var(--soft);
+      color: var(--accent-ink);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      min-height: 56px;
+      display: inline-flex;
+      align-items: center;
+      cursor: pointer;
+    }
+
+    .profile-card {
+      background: var(--card);
+      border: 2px solid var(--accent);
+      border-radius: var(--r-card);
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .profile-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .avatar-circle {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: var(--soft);
+      color: var(--accent-ink);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      font-weight: 800;
+    }
+
+    .tier-badge {
+      background: var(--soft);
+      color: var(--accent-ink);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .exp-bar {
+      background: var(--line);
+      height: 12px;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 6px;
+    }
+
+    .exp-fill {
+      background: var(--exp-bar);
+      height: 100%;
+      transition: width .3s ease;
+    }
+
+    .cat-card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-left-width: 6px;
+      border-radius: var(--r-card);
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .rail {
+      display: flex;
+      gap: 5px;
+      margin: 10px 0;
+      align-items: center;
+    }
+
+    .dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      border: 2px solid var(--muted);
+    }
+
+    .dot.done {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .dot.curr {
+      border-color: var(--accent);
+      background: var(--soft);
+      transform: scale(1.2);
+    }
+
+    .scale-track {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 14px 0;
+    }
+
+    .scale-node {
+      min-width: 56px;
+      min-height: 56px;
+      border-radius: 50%;
+      border: 2px solid var(--line);
+      background: var(--card);
+      color: var(--ink);
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .scale-node.active {
+      background: var(--accent);
+      color: var(--on-accent);
+      border-color: var(--accent);
+    }
+
+    .levels-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 14px 0;
+    }
+
+    .lvl-btn {
+      min-height: 56px;
+      border-radius: var(--r-btn);
+      border: 1px solid var(--line);
+      background: var(--accent);
+      color: var(--on-accent);
+      font-weight: 700;
+      cursor: pointer;
+      padding: 8px;
+    }
+
+    .lvl-btn.locked {
+      background: var(--soft);
+      color: var(--muted);
+      cursor: not-allowed;
+    }
+
+    .input {
+      width: 100%;
+      min-height: 56px;
+      padding: 12px 14px;
+      border-radius: var(--r-btn);
+      border: 2px solid var(--line);
+      background: var(--card);
+      color: var(--ink);
+      font-size: 16px;
+      margin-bottom: 12px;
+    }
+
+    .banner {
+      background: var(--soft);
+      color: var(--accent-ink);
+      border: 1px solid var(--line);
+      border-radius: var(--r-btn);
+      padding: 12px;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .err {
+      color: var(--err-ink);
+      background: var(--err-bg);
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 14px;
+      margin-bottom: 12px;
+    }
+
+    @keyframes popIn {
+      0% {
+        transform: scale(0.85);
+        opacity: 0;
+      }
+
+      100% {
+        transform: scale(1);
+        opacity: 1;
+      }
+    }
+
+    .celebrate-besar {
+      animation: popIn .4s ease;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * {
+        transition: none !important;
+        animation: none !important;
+      }
+    }
+  </style>
+</head>
+
+<body data-stage="SD" data-theme="light">
+  <div class="app" id="app">Memuat...</div>
+
+  <script src="stage-ui-config.js"></script>
+  <script src="projective-canvas-tts.js"></script>
+  <script>
+    const CFG = window.STAGE_UI_CONFIG;
+    const GATE_PAIRS = [
+      ['dua puluh empat', '24'], ['tiga puluh tujuh', '37'], ['empat puluh lima', '45'],
+      ['lima puluh satu', '51'], ['enam puluh delapan', '68'], ['tujuh puluh dua', '72'],
+      ['delapan puluh tiga', '83'], ['sembilan puluh enam', '96'], ['empat belas', '14'],
+      ['sembilan belas', '19'], ['tiga puluh sembilan', '39'], ['lima puluh lima', '55']
+    ];
+    function pickGatePair() {
+      return GATE_PAIRS[Math.floor(Math.random() * GATE_PAIRS.length)];
+    }
+
+    let authToken = localStorage.getItem('appvkotest_token') || null;
+    let state = {
+      screen: 'LOADING',
+      theme: localStorage.getItem('appvkotest_theme') || 'light',
+      relaxedMode: localStorage.getItem('appvkotest_relaxed') === '1',
+      profile: null,
+      progress: null,
+      suggestedStage: 'SD',
+      selectedStage: 'SD',
+      stageHint: null,
+      errorMsg: null,
+      gateUnlocked: false,
+      gateStep: 'HOLD',
+      gatePair: pickGatePair(),
+      category: 'COGNITIVE',
+      level: 0,
+      sessionId: null,
+      questions: [],
+      idx: 0,
+      answers: [],
+      timerId: null,
+      timeLeft: 0,
+      activeCanvas: null,
+      result: null,
+      historyData: null,
+      reviewData: null,
+      questionStartedAt: 0,
+      stageChangePreview: null,
+      stageChangeResult: null,
+      bannerDismissed: localStorage.getItem('appvkotest_july_banner_' + new Date().getFullYear()) === '1'
+    };
+
+    function applyTheme(stage) {
+      document.body.setAttribute('data-stage', stage || 'SD');
+      document.body.setAttribute('data-theme', state.theme);
+    }
+
+    function toggleTheme() {
+      state.theme = state.theme === 'light' ? 'dark' : 'light';
+      localStorage.setItem('appvkotest_theme', state.theme);
+      applyTheme(state.profile?.stage || state.selectedStage);
+      render();
+    }
+
+    async function ensureAuth() {
+      if (!authToken) {
+        const res = await fetch('/api/v1/auth/session', { method: 'POST' });
+        const data = await res.json();
+        authToken = data.token;
+        localStorage.setItem('appvkotest_token', authToken);
+      }
+    }
+
+    async function api(url, opts = {}) {
+      await ensureAuth();
+      const res = await fetch(url, {
+        ...opts,
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${authToken}`,
+          ...(opts.headers || {})
+        }
+      });
+      if (res.status === 401) {
+        localStorage.removeItem('appvkotest_token');
+        authToken = null;
+        await ensureAuth();
+        return api(url, opts);
+      }
+      const data = await res.json();
+      if (!res.ok) throw data.error || { code: 'ERR', message: 'Terjadi kesalahan.' };
+      return data;
+    }
+
+    async function boot() {
+      const profile = await api('/api/v1/profile');
+      state.profile = profile;
+      state.selectedStage = profile.stage || 'SD';
+      applyTheme(state.selectedStage);
+
+      if (profile.onboardingStep && profile.onboardingStep !== 'DONE') {
+        if (profile.onboardingStep === 'AGE' && !profile.birthYear) {
+          state.screen = 'O1';
+        } else {
+          const map = { AGE: 'O2', CONSENT: 'O3', STAGE: 'O4', GRADE: 'O5', PROFILE: 'O6', PLACEMENT: 'O7' };
+          state.screen = map[profile.onboardingStep] || 'O1';
+        }
+      } else {
+        state.progress = await api('/api/v1/progress');
+        state.screen = 'HOME';
+      }
+      render();
+    }
+
+    function clearTimer() {
+      if (state.timerId) { clearInterval(state.timerId); state.timerId = null; }
+    }
+
+    function renderIcon(cat) {
+      const svgs = {
+        COGNITIVE: '<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg>',
+        ACCURACY: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg>',
+        PROJECTIVE: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M4 18C8 8 14 16 20 6"/></svg>',
+        SITUATIONAL: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M4 5h16v11H8l-4 4V5z"/></svg>'
+      };
+      return svgs[cat] || '';
+    }
+
+    function renderProfileHeader() {
+      const p = state.progress.profile;
+      const name = state.profile.displayName || 'Pengguna';
+      const avatar = state.profile.avatarId || name.slice(0, 1).toUpperCase();
+      const pct = Math.min(100, Math.round((p.expInLevel / p.nextLevelExp) * 100));
+      const tierText = p.tierIcon ? `${p.tierIcon} ${p.tier}` : p.tier;
+      return `
+        <div class="profile-card">
+          <div class="profile-top">
+            <div style="display:flex; align-items:center; gap:10px;">
+              <div class="avatar-circle" aria-hidden="true">${avatar}</div>
+              <div>
+                <strong>${name}</strong>
+                <div class="muted" style="margin:0;">Level profil ${p.profileLevel}</div>
+              </div>
+            </div>
+            <div class="tier-badge">${tierText}</div>
+          </div>
+          <div class="exp-bar" role="progressbar" aria-valuenow="${p.expInLevel}" aria-valuemax="${p.nextLevelExp}">
+            <div class="exp-fill" style="width:${pct}%"></div>
+          </div>
+          <div class="muted" style="margin:0;">${p.expInLevel} dari ${p.nextLevelExp} EXP menuju level ${p.profileLevel + 1}</div>
+        </div>
+      `;
+    }
+
+    function setupHoldGate() {
+      const btn = document.getElementById('holdBtn');
+      const status = document.getElementById('holdStatus');
+      if (!btn) return;
+      let timer = null;
+      const start = () => {
+        status.textContent = 'Tahan terus selama 3 detik...';
+        timer = setTimeout(() => { state.gateStep = 'WORD'; state.gateUnlocked = true; render(); }, 3000);
+      };
+      const cancel = () => { if (timer) { clearTimeout(timer); timer = null; status.textContent = 'Terlepas. Tahan tombol 3 detik lagi.'; } };
+      btn.onpointerdown = start;
+      btn.onpointerup = cancel;
+      btn.onpointerleave = cancel;
+    }
+
+    async function submitOnboarding(payload) {
+      state.errorMsg = null;
+      try {
+        const res = await api('/api/v1/profile/onboarding', { method: 'POST', body: JSON.stringify(payload) });
+        state.profile = res.profile;
+        if (res.suggestedStage) {
+          state.suggestedStage = res.suggestedStage;
+          state.selectedStage = res.suggestedStage;
+        }
+        applyTheme(state.profile.stage || state.selectedStage);
+        const map = { CONSENT: 'O3', STAGE: 'O4', GRADE: 'O5', PROFILE: 'O6', PLACEMENT: 'O7', DONE: 'HOME' };
+        if (res.nextStep === 'DONE') {
+          state.progress = await api('/api/v1/progress');
+        }
+        state.screen = map[res.nextStep] || 'HOME';
+        render();
+      } catch (err) {
+        state.errorMsg = err.message;
+        render();
+      }
+    }
+
+    async function startPlacement() {
+      const s = await api('/api/v1/tests/sessions', { method: 'POST', body: JSON.stringify({ purpose: 'PLACEMENT', count: 6 }) });
+      state.sessionId = s.sessionId;
+      state.questions = s.questions;
+      state.idx = 0;
+      state.answers = [];
+      state.screen = 'PLACEMENT_TEST';
+      render();
+    }
+
+    async function answerPlacement(opt) {
+      const q = state.questions[state.idx];
+      state.answers.push({ questionId: q.id, answer: opt });
+      if (state.idx + 1 < state.questions.length) {
+        state.idx++;
+        render();
+      } else {
+        state.result = await api('/api/v1/tests/submit', { method: 'POST', body: JSON.stringify({ sessionId: state.sessionId, answers: state.answers }) });
+        state.screen = 'O8';
+        render();
+      }
+    }
+
+    function setupQuestionTimer() {
+      clearTimer();
+      const q = state.questions[state.idx];
+      if (q && q.timeLimitSeconds) {
+        state.timeLeft = q.timeLimitSeconds;
+        state.timerId = setInterval(() => {
+          state.timeLeft--;
+          const el = document.getElementById('timer');
+          if (el && !state.relaxedMode) {
+            el.textContent = `⏱️ Sisa waktu: ${state.timeLeft}d`;
+          }
+          if (state.timeLeft <= 0) answerTest('TIMEOUT');
+        }, 1000);
+      }
+    }
+
+    async function startTest(category, level) {
+      clearTimer();
+      const s = await api('/api/v1/tests/sessions', { method: 'POST', body: JSON.stringify({ category, level, count: 3, purpose: 'LEVEL' }) });
+      state.category = category;
+      state.level = level;
+      state.sessionId = s.sessionId;
+      state.questions = s.questions;
+      state.idx = 0;
+      state.answers = [];
+      state.questionStartedAt = Date.now();
+      state.screen = 'TEST';
+      setupQuestionTimer();
+      render();
+    }
+
+    async function answerTest(opt) {
+      clearTimer();
+      if (window.Tts) window.Tts.stop();
+      const q = state.questions[state.idx];
+      const responseTimeMs = Math.max(0, Date.now() - (state.questionStartedAt || Date.now()));
+      state.answers.push({ questionId: q.id, answer: opt, responseTimeMs });
+      if (state.idx + 1 < state.questions.length) {
+        state.idx++;
+        state.questionStartedAt = Date.now();
+        setupQuestionTimer();
+        render();
+      } else {
+        state.result = await api('/api/v1/tests/submit', { method: 'POST', body: JSON.stringify({ sessionId: state.sessionId, answers: state.answers }) });
+        state.progress = await api('/api/v1/progress');
+        state.screen = 'RESULT';
+        render();
+      }
+    }
+
+    async function openHistory() {
+      state.historyData = await api('/api/v1/history?limit=20');
+      state.screen = 'HISTORY';
+      render();
+    }
+
+    async function openReview(sessionId) {
+      state.reviewData = await api(`/api/v1/tests/sessions/${sessionId}/review`);
+      state.screen = 'REVIEW';
+      render();
+    }
+
+    async function finishDrawing() {
+      if (!state.activeCanvas) return;
+      const r = await state.activeCanvas.finish();
+      const imageDataUrl = await new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onloadend = () => resolve(reader.result);
+        reader.readAsDataURL(r.blob);
+      });
+      await api('/api/v1/tests/projective-drawing', {
+        method: 'POST',
+        body: JSON.stringify({ level: state.level, imageDataUrl, strokeCount: r.strokeCount, drawingMs: r.drawingMs })
+      });
+      state.activeCanvas.destroy();
+      state.activeCanvas = null;
+      await answerTest('DRAWING_SUBMITTED');
+    }
+
+    async function confirmStageChange() {
+      state.errorMsg = null;
+      try {
+        const res = await api('/api/v1/profile/stage', {
+          method: 'POST',
+          body: JSON.stringify({ stage: state.stageChangePreview.stage, grade: state.stageChangePreview.grade, confirm: true })
+        });
+        state.profile = res.profile;
+        state.progress = await api('/api/v1/progress');
+        state.stageChangeResult = res;
+        applyTheme(res.profile.stage);
+        state.screen = 'STAGE_DONE';
+        render();
+      } catch (err) {
+        state.errorMsg = err.details?.nextAllowedAt
+          ? `${err.message} Dapat diubah lagi pada: ${new Date(err.details.nextAllowedAt).toLocaleDateString('id-ID')}`
+          : err.message;
+        render();
+      }
+    }
+
+    function render() {
+      const root = document.getElementById('app');
+      const errHtml = state.errorMsg ? `<div class="err" role="alert">${state.errorMsg}</div>` : '';
+      const stage = state.profile?.stage || state.selectedStage || 'SD';
+      const voice = CFG.VOICE_TEXT[stage] || CFG.VOICE_TEXT.DEFAULT;
+
+      if (state.screen === 'O1') {
+        root.innerHTML = `<div class="panel">
+          <h1>Selamat datang di AppVkoTest</h1>
+          <p class="muted">Latihan kemampuan kognitif, ketelitian, gambar proyektif, dan situasi sesuai jenjangmu.</p>
+          <p class="muted"><strong>Catatan:</strong> Aplikasi ini adalah media latihan, bukan asesmen psikologis resmi.</p>
+          <button class="btn" onclick="state.screen='O2'; render()">Mulai</button>
+        </div>`;
+      } else if (state.screen === 'O2') {
+        const yr = new Date().getFullYear();
+        const opts = Array.from({ length: 70 }, (_, i) => yr - 6 - i).map(y => `<option value="${y}">${y} (usia ~${yr - y} tahun)</option>`).join('');
+        root.innerHTML = `<div class="panel">
+          <button class="btn soft" onclick="state.screen='O1'; render()">← Kembali</button>
+          <h1>Tahun Lahir</h1>
+          <p class="muted">Kami tidak mengumpulkan tanggal lahir lengkap atau gender.</p>
+          ${errHtml}
+          <select id="birthYear" class="input" aria-label="Pilih tahun lahir">${opts}</select>
+          <button class="btn" onclick="submitOnboarding({ step: 'AGE', birthYear: Number(document.getElementById('birthYear').value) })">Lanjut</button>
+        </div>`;
+      } else if (state.screen === 'O3') {
+        const [word, ans] = state.gatePair;
+        root.innerHTML = `<div class="panel">
+          <button class="btn soft" onclick="state.screen='O2'; render()">← Kembali</button>
+          <h1>Persetujuan Orang Tua</h1>
+          ${errHtml}
+          ${!state.gateUnlocked ? `
+            <p class="muted">Khusus orang tua/wali: tahan tombol di bawah selama 3 detik.</p>
+            <button id="holdBtn" class="btn">Tahan 3 Detik</button>
+            <p id="holdStatus" class="muted"></p>
+          ` : `
+            <p class="muted">Ketik angka untuk kata: <strong>"${word}"</strong></p>
+            <input id="gateInput" class="input" placeholder="Masukkan angka" />
+            <p class="muted">Data yang disimpan hanya tahun lahir, tahap, kelas, dan nama panggilan.</p>
+            <label style="display:flex; gap:8px; align-items:center; margin-bottom:14px;">
+              <input type="checkbox" id="consentChk" /> Saya orang tua/wali menyetujui penggunaan aplikasi latihan ini.
+            </label>
+            <button class="btn" onclick="
+              if (document.getElementById('gateInput').value.trim() !== '${ans}') { state.gatePair=pickGatePair(); state.errorMsg='Angka belum sesuai, coba pasangan baru.'; render(); return; }
+              if (!document.getElementById('consentChk').checked) { state.errorMsg='Centang persetujuan terlebih dahulu.'; render(); return; }
+              submitOnboarding({ step: 'CONSENT', consentAccepted: true });
+            ">Setuju & Lanjut</button>
+          `}
+        </div>`;
+        setupHoldGate();
+      } else if (state.screen === 'O4') {
+        root.innerHTML = `<div class="panel">
+          <button class="btn soft" onclick="state.screen='O2'; render()">← Kembali</button>
+          <h1>Kamu di jenjang mana?</h1>
+          <p class="muted">Tema dan soal akan menyesuaikan pilihanmu.</p>
+          ${errHtml}
+          <div class="scale-track" role="radiogroup" aria-label="Pilih jenjang">
+            ${CFG.STAGE_ORDER.map(s => `
+              <button class="scale-node ${state.selectedStage === s ? 'active' : ''}" role="radio" aria-checked="${state.selectedStage === s}"
+                onclick="state.selectedStage='${s}'; applyTheme('${s}'); render()">${CFG.STAGES[s].label}</button>
+            `).join('')}
+          </div>
+          ${CFG.STAGE_ORDER.map(s => `
+            <button class="btn ${state.selectedStage === s ? '' : 'soft'}" onclick="state.selectedStage='${s}'; applyTheme('${s}'); render()">
+              ${CFG.STAGES[s].label} · ${CFG.STAGES[s].sub} ${state.suggestedStage === s ? ' [Disarankan]' : ''}
+            </button>
+          `).join('')}
+          ${state.selectedStage !== state.suggestedStage ? `<p class="muted">Info: Biasanya usia ini berada di jenjang ${state.suggestedStage}. Tetap bisa memilih ${state.selectedStage}.</p>` : ''}
+          <button class="btn" onclick="submitOnboarding({ step: 'STAGE', stage: state.selectedStage })">Lanjut</button>
+        </div>`;
+      } else if (state.screen === 'O5') {
+        const grades = CFG.STAGES[stage].grades;
+        root.innerHTML = `<div class="panel">
+          <button class="btn soft" onclick="state.screen='O4'; render()">← Kembali</button>
+          <h1>Pilih Kelas (${stage})</h1>
+          ${errHtml}
+          ${grades.map(g => `<button class="btn" onclick="submitOnboarding({ step: 'GRADE', grade: ${g} })">Kelas ${g}</button>`).join('')}
+        </div>`;
+      } else if (state.screen === 'O6') {
+        const isAdult = stage === 'KULIAH' || stage === 'KERJA';
+        root.innerHTML = `<div class="panel">
+          <button class="btn soft" onclick="state.screen='O4'; render()">← Kembali</button>
+          <h1>Nama Panggilan</h1>
+          <p class="muted">Gunakan nama panggilan (2–20 karakter), bukan nama lengkap.</p>
+          ${errHtml}
+          <input id="nickInput" class="input" value="${state.profile?.displayName || ''}" placeholder="Contoh: Rani" />
+          ${!isAdult ? `<div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
+            ${CFG.AVATARS.map(av => `<button class="pill" onclick="state.selectedAvatar='${av}'; document.getElementById('avVal').value='${av}'">${av}</button>`).join('')}
+          </div>` : ''}
+          <input type="hidden" id="avVal" value="${state.selectedAvatar || (isAdult ? '' : '🦊')}" />
+          <button class="btn" onclick="submitOnboarding({ step: 'PROFILE', displayName: document.getElementById('nickInput').value, avatarId: document.getElementById('avVal').value })">Lanjut</button>
+        </div>`;
+      } else if (state.screen === 'O7') {
+        root.innerHTML = `<div class="panel">
+          <h1>Tes Penempatan Singkat</h1>
+          <p class="muted">6 soal cepat untuk menyesuaikan level awalmu. Tidak ada nilai lulus atau gagal.</p>
+          <button class="btn" onclick="startPlacement()">Mulai Tes Penempatan</button>
+          <button class="btn soft" onclick="state.result=null; state.screen='O8'; render()">Lewati, mulai dari level rekomendasi</button>
+        </div>`;
+      } else if (state.screen === 'PLACEMENT_TEST') {
+        const q = state.questions[state.idx];
+        root.innerHTML = `<div class="panel">
+          <div class="muted">Penempatan ${state.idx + 1} dari ${state.questions.length}</div>
+          <h2>${q.promptText}</h2>
+          ${q.options.map(opt => `<button class="btn soft" onclick="answerPlacement('${opt.replace(/'/g, "\\'")}')">${opt}</button>`).join('')}
+        </div>`;
+      } else if (state.screen === 'O8') {
+        const stState = (state.profile.stageStates || []).find(x => x.stage === stage);
+        const startLvl = state.result?.recommendedStartLevel ?? stState?.startLevel ?? 0;
+        root.innerHTML = `<div class="panel">
+          <h1>Siap Mulai!</h1>
+          <p class="muted">Tahap: <strong>${stage}</strong> ${state.profile.grade ? `· Kelas ${state.profile.grade}` : ''}</p>
+          <p class="muted">Level awal: <strong>Level ${startLvl}</strong> (Gambar Proyektif mulai dari Level 0).</p>
+          <button class="btn" onclick="submitOnboarding({ step: 'COMPLETE' })">Ke Beranda</button>
+        </div>`;
+      } else if (state.screen === 'HOME') {
+        const isJuly = new Date().getMonth() === 6 && ['SD', 'SMP', 'SMA'].includes(stage);
+        const banner = isJuly && !state.bannerDismissed ? `
+          <div class="banner">
+            <span>Sudah naik kelas? Perbarui kelasmu.</span>
+            <button class="pill" onclick="state.screen='SETTINGS'; render()">Perbarui</button>
+            <button class="pill" onclick="state.bannerDismissed=true; localStorage.setItem('appvkotest_july_banner_' + new Date().getFullYear(),'1'); render()">✕</button>
+          </div>` : '';
+        const cats = [
+          { code: 'COGNITIVE', title: 'Kognitif', color: 'var(--cat-cog)' },
+          { code: 'ACCURACY', title: 'Ketelitian', color: 'var(--cat-acc)' },
+          { code: 'PROJECTIVE', title: 'Gambar Proyektif', color: 'var(--cat-pro)' },
+          { code: 'SITUATIONAL', title: 'Situasi', color: 'var(--cat-sit)' }
+        ];
+        root.innerHTML = `
+          <div class="topbar">
+            <strong>AppVkoTest</strong>
+            <div style="display:flex; gap:8px;">
+              <button class="pill" onclick="toggleTheme()" aria-label="Ganti mode terang atau gelap">${state.theme === 'light' ? '🌙' : '☀️'}</button>
+              <button class="pill" onclick="state.gateUnlocked=false; state.gateStep='HOLD'; state.gatePair=pickGatePair(); state.screen='SETTINGS'; render()">${stage}${state.profile.grade ? ' · Kls ' + state.profile.grade : ''} ⚙️</button>
+            </div>
+          </div>
+          ${banner}
+          ${renderProfileHeader()}
+          <button class="btn soft" onclick="openHistory()">📊 Riwayat & Analitik Hasil</button>
+          <p class="muted">${voice.greeting(state.profile.displayName || 'Teman')}</p>
+          ${cats.map(c => {
+          const unlocked = state.progress.levels[c.code] ?? 0;
+          const dots = Array.from({ length: 11 }, (_, i) => `<span class="dot ${i < unlocked ? 'done' : i === unlocked ? 'curr' : ''}"></span>`).join('');
+          return `
+              <div class="cat-card" style="border-left-color:${c.color};">
+                <div style="display:flex; align-items:center; gap:8px; color:${c.color};">
+                  ${renderIcon(c.code)} <strong style="color:var(--ink);">${c.title}</strong>
+                </div>
+                <div class="muted" style="margin:6px 0;">${voice.catDesc[c.code]}</div>
+                <div class="rail" aria-hidden="true">${dots}</div>
+                <div class="muted">Level ${unlocked} dari 10</div>
+                <button class="btn" onclick="state.category='${c.code}'; state.screen='LEVELS'; render()">Lanjut Level ${unlocked}</button>
+              </div>
+            `;
+        }).join('')}
+        `;
+      } else if (state.screen === 'SETTINGS') {
+        const isChild = state.profile.consentStatus === 'GRANTED' || state.profile.consentStatus === 'PENDING';
+        const [word, ans] = state.gatePair;
+        if (isChild && state.gateStep !== 'PASSED') {
+          root.innerHTML = `<div class="panel">
+            <button class="btn soft" onclick="state.screen='HOME'; render()">← Kembali</button>
+            <h1>Pengaturan (Orang Tua)</h1>
+            ${errHtml}
+            ${state.gateStep === 'HOLD' ? `
+              <p class="muted">Khusus orang tua/wali: tahan tombol di bawah selama 3 detik.</p>
+              <button id="holdBtn" class="btn">Tahan 3 Detik</button>
+              <p id="holdStatus" class="muted"></p>
+            ` : `
+              <p class="muted">Ketik angka untuk kata: <strong>"${word}"</strong></p>
+              <input id="settingsGateInput" class="input" placeholder="Masukkan angka" />
+              <button class="btn" onclick="
+                if (document.getElementById('settingsGateInput').value.trim() !== '${ans}') {
+                  state.gatePair = pickGatePair();
+                  state.errorMsg = 'Angka belum sesuai, coba pasangan baru.';
+                  render();
+                  return;
+                }
+                state.errorMsg = null;
+                state.gateStep = 'PASSED';
+                render();
+              ">Buka Pengaturan</button>
+            `}
+          </div>`;
+          if (state.gateStep === 'HOLD') setupHoldGate();
+          return;
+        }
+        const grades = CFG.STAGES[stage].grades;
+        root.innerHTML = `<div class="panel">
+          <button class="btn soft" onclick="state.screen='HOME'; render()">← Beranda</button>
+          <h1>Pengaturan > Tahap & Mode</h1>
+          ${errHtml}
+          <button class="btn soft" onclick="state.relaxedMode=!state.relaxedMode; localStorage.setItem('appvkotest_relaxed', state.relaxedMode?'1':'0'); render()">
+            Mode Santai (Sembunyikan Timer): ${state.relaxedMode ? 'Aktif' : 'Nonaktif'}
+          </button>
+          ${grades.length ? `
+            <h2>Perbarui Kelas (Tanpa Jeda)</h2>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px;">
+              ${grades.map(g => `<button class="pill" onclick="api('/api/v1/profile/grade',{method:'PATCH',body:JSON.stringify({grade:${g}})}).then(r=>{state.profile=r.profile; render();})">Kls ${g}</button>`).join('')}
+            </div>
+          ` : ''}
+          <h2>Ubah Tahap (Jeda 30 Hari)</h2>
+          ${CFG.STAGE_ORDER.filter(s => s !== stage).map(s => `
+            <button class="btn soft" onclick="state.stageChangePreview={stage:'${s}', grade:${CFG.STAGES[s].grades[0] || 'null'}}; state.screen='STAGE_CONFIRM'; render()">
+              Pindah ke ${CFG.STAGES[s].label} (${CFG.STAGES[s].sub})
+            </button>
+          `).join('')}
+        </div>`;
+      } else if (state.screen === 'STAGE_CONFIRM') {
+        const target = state.stageChangePreview.stage;
+        root.innerHTML = `<div class="panel">
+          <h1>Pindah ke ${target}?</h1>
+          ${errHtml}
+          <p><strong>Tetap:</strong> EXP dan level profil, lencana & riwayat, progres tahap lama.</p>
+          <p><strong>Berubah:</strong> Soal & gaya tampilan, level awal tahap baru, nama peringkat.</p>
+          <p class="muted">Tahap baru dapat diubah lagi setelah 30 hari.</p>
+          <button class="btn" onclick="confirmStageChange()">Ya, pindah</button>
+          <button class="btn soft" onclick="state.errorMsg=null; state.screen='SETTINGS'; render()">Batal</button>
+        </div>`;
+      } else if (state.screen === 'STAGE_DONE') {
+        const isFwd = state.stageChangeResult?.direction === 'FORWARD';
+        root.innerHTML = `<div class="panel">
+          <h1>${isFwd ? '🎉 Naik tahap!' : 'Tahap diperbarui'}</h1>
+          <p>${voice.stageUp(state.profile.stage)}</p>
+          <button class="btn" onclick="state.screen='HOME'; render()">Ke Beranda</button>
+        </div>`;
+      } else if (state.screen === 'LEVELS') {
+        const unlocked = state.progress.levels[state.category] ?? 0;
+        const starsMap = state.progress.levelStars[state.category] || {};
+        root.innerHTML = `<div class="panel">
+          <button class="btn soft" onclick="state.screen='HOME'; render()">← Beranda</button>
+          <h1>${state.category} (${stage})</h1>
+          <div class="levels-grid">
+            ${Array.from({ length: 11 }, (_, lv) => {
+          const locked = lv > unlocked;
+          const stars = starsMap[lv] || 0;
+          return `<button class="lvl-btn ${locked ? 'locked' : ''}" ${locked ? 'disabled' : ''} onclick="startTest('${state.category}', ${lv})">
+                ${locked ? `🔒 Lv ${lv} (Terkunci)` : `Lv ${lv} ${stars ? '⭐'.repeat(stars) : ''}`}
+              </button>`;
+        }).join('')}
+          </div>
+        </div>`;
+      } else if (state.screen === 'TEST') {
+        const q = state.questions[state.idx];
+        const ttsBar = `
+          <div style="display:flex; gap:8px; margin-bottom:10px;">
+            <button id="btnBaca" class="btn soft" style="margin:0;flex:1;">🔊 Bacakan soal</button>
+            <button id="btnMute" class="pill" aria-label="Matikan atau hidupkan suara">🔊</button>
+          </div>`;
+        const timerHtml = q.timeLimitSeconds && !state.relaxedMode
+          ? `<div id="timer" class="muted" style="font-weight:700;">⏱️ Sisa waktu: ${state.timeLeft}d</div>` : '';
+
+        if (q.type === 'DRAWING_PROMPT') {
+          root.innerHTML = `<div class="panel">
+            <div class="muted">Gambar Proyektif · Level ${state.level}</div>
+            ${ttsBar}
+            <h2 style="font-size:var(--q-size);">${q.promptText}</h2>
+            <div id="canvasHost"></div>
+            <button id="btnDoneDraw" class="btn" disabled onclick="finishDrawing()">Selesai Menggambar</button>
+          </div>`;
+          const doneBtn = document.getElementById('btnDoneDraw');
+          state.activeCanvas = window.ProjectiveCanvas.mount(document.getElementById('canvasHost'), {
+            minStrokes: 5, minDurationMs: 10000, onChange: (st) => { doneBtn.disabled = !st.valid; }
+          });
+        } else {
+          root.innerHTML = `<div class="panel">
+            <div class="muted">${q.category} · Level ${state.level} (${state.idx + 1}/${state.questions.length})</div>
+            ${ttsBar}
+            ${timerHtml}
+            <h2 style="font-size:var(--q-size);">${q.promptText}</h2>
+            ${(q.options || []).map(opt => `<button class="btn soft" onclick="answerTest('${opt.replace(/'/g, "\\'")}')">${opt}</button>`).join('')}
+          </div>`;
+        }
+        window.Tts.attach(document.getElementById('btnBaca'), () => q.promptText);
+        window.Tts.mountMuteToggle(document.getElementById('btnMute'));
+        if (stage === 'SD' && (state.profile.grade === 1 || state.profile.grade === 2) && !window.Tts.muted) {
+          window.Tts.speak(q.promptText);
+        }
+      } else if (state.screen === 'RESULT') {
+        const r = state.result;
+        const cel = CFG.STAGES[stage].celebration;
+        const celClass = cel === 'besar' ? 'celebrate-besar' : '';
+        const reviewHtml = (r.reviewItems || []).map((it, i) => `
+          <div style="border-top:1px solid var(--line); padding:10px 0;">
+            <div style="font-weight:600;">${i + 1}. ${it.promptText}</div>
+            <div class="muted" style="margin:4px 0 0;">
+              Jawaban Anda: <strong>${it.userAnswer || '-'}</strong> ${it.isCorrect ? '✓ Benar' : '✗ Kurang tepat'}
+              ${!it.isCorrect && it.correctAnswer ? ` · Seharusnya: <strong>${it.correctAnswer}</strong>` : ''}
+              ${it.responseTimeMs != null ? ` · ${(it.responseTimeMs / 1000).toFixed(1)}d` : ''}
+            </div>
+          </div>
+        `).join('');
+        root.innerHTML = `<div class="panel ${celClass}">
+          <h1>${r.passed ? voice.pass : voice.fail}</h1>
+          <p>Skor: <strong>${r.score}%</strong> ${r.stars ? '⭐'.repeat(r.stars) : ''}</p>
+          <p>Perolehan: <strong>+${r.gainedExp} EXP</strong></p>
+          ${r.tierChanged ? `<p><strong>${voice.tierUp(r.tier)}</strong></p>` : ''}
+          ${reviewHtml ? `<h2 style="margin-top:14px;">Ringkasan Evaluasi</h2>${reviewHtml}` : ''}
+          <button class="btn" style="margin-top:12px;" onclick="state.screen='LEVELS'; render()">Pilih Level</button>
+          <button class="btn soft" onclick="state.screen='HOME'; render()">Beranda</button>
+        </div>`;
+      } else if (state.screen === 'HISTORY') {
+        const h = state.historyData || { summaryByCategory: {}, sessions: [] };
+        const sumCards = Object.entries(h.summaryByCategory).map(([cat, s]) => `
+          <div style="display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid var(--line);">
+            <strong>${cat}</strong>
+            <span class="muted" style="margin:0;">${s.totalSessions} sesi · Rata-rata ${s.avgScore}%</span>
+          </div>
+        `).join('');
+        const listHtml = h.sessions.length === 0
+          ? '<p class="muted">Belum ada riwayat sesi yang selesai.</p>'
+          : h.sessions.map(s => `
+              <button class="btn soft" style="justify-content:space-between;" onclick="openReview('${s.sessionId}')">
+                <span>${s.category} Lv ${s.level} (${s.stage})</span>
+                <span>${s.score}% · +${s.gainedExp} EXP</span>
+              </button>
+            `).join('');
+        root.innerHTML = `<div class="panel">
+          <button class="btn soft" onclick="state.screen='HOME'; render()">← Beranda</button>
+          <h1>Analitik & Riwayat</h1>
+          <h2>Ringkasan per Kategori</h2>
+          <div style="margin-bottom:14px;">${sumCards}</div>
+          <h2>Sesi Terakhir (Klik untuk Review)</h2>
+          ${listHtml}
+        </div>`;
+      } else if (state.screen === 'REVIEW') {
+        const rv = state.reviewData;
+        const itemsHtml = (rv.items || []).map((it, i) => `
+          <div style="border-top:1px solid var(--line); padding:10px 0;">
+            <div style="font-weight:600;">${i + 1}. ${it.promptText}</div>
+            <div class="muted" style="margin:4px 0 0;">
+              Jawaban: <strong>${it.userAnswer || '-'}</strong> ${it.isCorrect ? '✓' : '✗'}
+              ${!it.isCorrect && it.correctAnswer ? ` · Kunci: <strong>${it.correctAnswer}</strong>` : ''}
+              ${it.responseTimeMs != null ? ` · ${(it.responseTimeMs / 1000).toFixed(1)}d` : ''}
+            </div>
+          </div>
+        `).join('');
+        root.innerHTML = `<div class="panel">
+          <button class="btn soft" onclick="openHistory()">← Riwayat</button>
+          <h1>Review ${rv.category} Lv ${rv.level}</h1>
+          <p class="muted">Tahap ${rv.stage} · Skor: ${rv.result?.score ?? 0}%</p>
+          ${itemsHtml || '<p class="muted">Tidak ada rincian jawaban.</p>'}
+        </div>`;
+      }
+    }
+
+    boot();
+  </script>
+</body>
+
+</html>
