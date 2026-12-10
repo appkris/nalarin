@@ -29,11 +29,23 @@
       if (!this.supported()) return null;
       const voices = window.speechSynthesis.getVoices() || [];
       const idVoices = voices.filter((v) => /^id[-_]?/i.test(v.lang || ''));
-      const chosen =
-        idVoices.find((v) => /natural|neural|google|microsoft/i.test(v.name || '')) ||
-        idVoices[0] ||
-        null;
-      if (chosen) this._cachedVoice = chosen;
+      if (!idVoices.length) return this._cachedVoice;
+
+      const scoreVoice = (v) => {
+        const name = (v.name || '').toLowerCase();
+        let score = 0;
+        // Prioritaskan suara perempuan Indonesia (Gadis, Google Bahasa Indonesia, Damayanti, female)
+        if (/gadis|damayanti|female|perempuan|wanita/.test(name)) score += 100;
+        if (/google bahasa indonesia/.test(name)) score += 90;
+        if (/natural|neural|online/.test(name)) score += 40;
+        if (/microsoft|google/.test(name)) score += 20;
+        // Hindari suara laki-laki (Ardi, Andika, male)
+        if (/ardi|andika|\bmale\b|pria/.test(name)) score -= 80;
+        return score;
+      };
+
+      const sorted = [...idVoices].sort((a, b) => scoreVoice(b) - scoreVoice(a));
+      this._cachedVoice = sorted[0] || null;
       return this._cachedVoice;
     },
     speak(text, stage) {
@@ -46,8 +58,8 @@
       if (!cleaned) return;
 
       const isChild = String(stage || '').toUpperCase() === 'SD';
-      const baseRate = isChild ? 0.92 : 0.98;
-      const basePitch = isChild ? 1.04 : 1.0;
+      const baseRate = isChild ? 0.94 : 0.98;
+      const basePitch = isChild ? 1.08 : 1.05;
       const clauses = cleaned.split(/(?<=[.?!:;])\s+/).filter(Boolean);
       const voice = this.pickVoice();
 
@@ -116,6 +128,13 @@
       };
     },
   };
+
+  if (Tts.supported() && 'onvoiceschanged' in window.speechSynthesis) {
+    window.speechSynthesis.addEventListener('voiceschanged', () => {
+      Tts.pickVoice();
+    });
+    Tts.pickVoice();
+  }
 
   const ProjectiveCanvas = {
     mount(host, opts = {}) {
