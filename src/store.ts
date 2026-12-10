@@ -918,3 +918,149 @@ export function getSessionReview(userId: string, sessionId: string) {
     })),
   };
 }
+
+export function getAdminOverview() {
+  const userCounts = db
+    .prepare(
+      `SELECT COUNT(*) AS totalUsers,
+              SUM(CASE WHEN onboarding_step = 'DONE' THEN 1 ELSE 0 END) AS completedOnboarding
+       FROM users`,
+    )
+    .get() as { totalUsers: number; completedOnboarding: number | null };
+
+  const stageRows = db
+    .prepare('SELECT stage, COUNT(*) AS cnt FROM users GROUP BY stage')
+    .all() as Array<{ stage: string; cnt: number }>;
+
+  const usersByStage: Record<Stage, number> = { SD: 0, SMP: 0, SMA: 0, KULIAH: 0, KERJA: 0 };
+  for (const r of stageRows) {
+    if (r.stage in usersByStage) {
+      usersByStage[r.stage as Stage] = r.cnt;
+    }
+  }
+
+  const sessionRows = db
+    .prepare(
+      `SELECT ts.session_id, ts.user_id, u.name AS display_name, ts.stage, ts.category, ts.level, ts.submitted_at, ts.result_json
+       FROM test_sessions ts
+       LEFT JOIN users u ON u.id = ts.user_id
+       WHERE ts.purpose = 'LEVEL' AND ts.submitted_at IS NOT NULL AND ts.result_json IS NOT NULL
+       ORDER BY ts.submitted_at DESC`,
+    )
+    .all() as Array<{
+    session_id: string;
+    user_id: string;
+    display_name: string | null;
+    stage: Stage;
+    category: TestCategory;
+    level: number;
+    submitted_at: string;
+    result_json: string;
+  }>;
+
+  const byCategory: Record<TestCategory, { totalSessions: number; avgScore: number; passCount: number; passRate: number }> = {
+    COGNITIVE: { totalSessions: 0, avgScore: 0, passCount: 0, passRate: 0 },
+    ACCURACY: { totalSessions: 0, avgScore: 0, passCount: 0, passRate: 0 },
+    PROJECTIVE: { totalSessions: 0, avgScore: 0, passCount: 0, passRate: 0 },
+    SITUATIONAL: { totalSessions: 0, avgScore: 0, passCount: 0, passRate: 0 },
+  };
+  const scoreSums: Record<TestCategory, number> = { COGNITIVE: 0, ACCURACY: 0, PROJECTIVE: 0, SITUATIONAL: 0 };
+  let totalScoreSum = 0;
+
+  const recentSessions: Array<{
+    sessionId: string;
+    userId: string;
+    displayName: string;
+    stage: Stage;
+    category: TestCategory;
+    level: number;
+    score: number;
+    passed: boolean;
+    stars: number;
+    gainedExp: number;
+    submittedAt: string;
+  }> = [];
+
+  for (const r of sessionRows) {
+    const parsed = JSON.parse(r.result_json) as SubmitResult;
+    totalScoreSum += parsed.score;
+    const bucket = byCategory[r.category];
+    if (bucket) {
+      bucket.totalSessions++;
+      scoreSums[r.category] += parsed.score;
+      if (parsed.passed) bucket.passCount++;
+    }
+    if (recentSessions.length < 20) {
+      recentSessions.push({
+        sessionId: r.session_id,
+        userId: r.user_id,
+        displayName: r.display_name || 'Pengguna',
+        stage: r.stage,
+        category: r.category,
+        level: r.level,
+        score: parsed.score,
+        passed: parsed.passed,
+        stars: parsed.stars,
+        gainedExp: parsed.gainedExp,
+        submittedAt: r.submitted_at,
+      });
+    }
+  }
+
+  for (const cat of CATEGORIES) {
+    const b = byCategory[cat];
+    if (b.totalSessions > 0) {
+      b.avgScore = Math.round(scoreSums[cat] / b.totalSessions);
+      b.passRate = Math.round((b.passCount / b.totalSessions) * 100);
+    }
+  }
+
+  return {
+    kpi: {
+      totalUsers: userCounts.totalUsers || 0,
+      completedOnboarding: userCounts.completedOnboarding || 0,
+      totalSessions: sessionRows.length,
+      avgScore: sessionRows.length > 0 ? Math.round(totalScoreSum / sessionRows.length) : 0,
+    },
+    usersByStage,
+    byCategory,
+    recentSessions,
+  };
+}
+
+export function getAdminUsers(limit = 50) {
+  const safeLimit = Math.max(1, Math.min(200, limit));
+  const rows = db
+    .prepare(
+      `SELECT id, name AS display_name, stage, grade, onboarding_step, consent_status, onboarding_completed_at
+       FROM users
+       ORDER BY rowid DESC
+       LIMIT ?`,
+    )
+    .all(safeLimit) as Array<{
+    id: string;
+    display_name: string | null;
+    stage: Stage;
+    grade: number | null;
+    onboarding_step: string;
+    consent_status: string;
+    onboarding_completed_at: string | null;
+  }>;
+
+  return rows.map((u) => {
+    const totalExp = getTotalExp(u.id);
+    const prof = profileFromTotalExp(totalExp);
+    return {
+      id: u.id,
+      displayName: u.display_name || '-',
+      stage: u.stage || 'SD',
+      grade: u.grade,
+      onboardingStep: u.onboarding_step,
+      consentStatus: u.consent_status,
+      totalExp,
+      profileLevel: prof.profileLevel,
+      streakDays: computeDailyStreak(u.id),
+      onboardingCompletedAt: u.onboarding_completed_at,
+    };
+  });
+}

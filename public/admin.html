@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nalarin — Admin Dashboard</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: #F8FAFC; color: #0F172A; }
+    .wrap { max-width: 1040px; margin: 0 auto; padding: 24px 16px; }
+    header { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 20px; flex-wrap: wrap; }
+    h1 { font-size: 20px; margin: 0; }
+    .sub { font-size: 13px; color: #64748B; }
+    .btn { padding: 8px 14px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFF; color: #0F172A; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .btn.primary { background: #1E3A8A; border-color: #1E3A8A; color: #FFF; }
+    .btn:hover { opacity: 0.92; }
+    .card { background: #FFF; border: 1px solid #E2E8F0; border-radius: 12px; padding: 18px; margin-bottom: 16px; }
+    .login-box { max-width: 400px; margin: 60px auto; }
+    .login-box input { width: 100%; padding: 10px 12px; border: 1px solid #CBD5E1; border-radius: 8px; font-size: 14px; margin: 10px 0 12px; }
+    .err { background: #FEE2E2; color: #991B1B; padding: 10px 12px; border-radius: 8px; font-size: 13px; margin-bottom: 12px; display: none; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+    .tab { padding: 8px 14px; border-radius: 8px; border: 1px solid #E2E8F0; background: #FFF; font-size: 13px; font-weight: 600; cursor: pointer; color: #475569; }
+    .tab.active { background: #1E3A8A; border-color: #1E3A8A; color: #FFF; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .kpi { background: #FFF; border: 1px solid #E2E8F0; border-radius: 12px; padding: 16px; }
+    .kpi-label { font-size: 12px; color: #64748B; font-weight: 600; }
+    .kpi-val { font-size: 26px; font-weight: 700; margin-top: 6px; color: #0F172A; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid #E2E8F0; }
+    th { color: #64748B; font-weight: 600; font-size: 12px; }
+    .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; background: #E2E8F0; color: #334155; }
+    .pill.ok { background: #DCFCE7; color: #166534; }
+    .pill.fail { background: #FEE2E2; color: #991B1B; }
+    .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+    .draw-card { border: 1px solid #E2E8F0; border-radius: 10px; overflow: hidden; background: #FFF; }
+    .draw-card img { width: 100%; height: 160px; object-fit: contain; background: #FFF; border-bottom: 1px solid #E2E8F0; display: block; }
+    .draw-meta { padding: 8px 10px; font-size: 11px; color: #64748B; word-break: break-all; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div id="loginView" class="card login-box">
+      <h1>Nalarin Admin</h1>
+      <p class="sub">Masukkan kunci admin (<code>ADMIN_KEY</code>) untuk mengakses dashboard.</p>
+      <div id="loginErr" class="err"></div>
+      <input id="adminKeyInput" type="password" placeholder="ADMIN_KEY (default lokal: dev-admin-key)" />
+      <button id="btnLogin" class="btn primary" style="width:100%">Masuk</button>
+    </div>
+
+    <div id="dashView" class="hidden">
+      <header>
+        <div>
+          <h1>Nalarin — Admin Dashboard</h1>
+          <div class="sub" id="lastUpdated">Memuat data...</div>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button id="btnRefresh" class="btn">Muat Ulang</button>
+          <button id="btnLogout" class="btn">Keluar</button>
+        </div>
+      </header>
+
+      <div id="dashErr" class="err"></div>
+
+      <div class="tabs">
+        <button class="tab active" data-tab="overview">Ringkasan</button>
+        <button class="tab" data-tab="users">Pengguna</button>
+        <button class="tab" data-tab="sessions">Sesi Terbaru</button>
+        <button class="tab" data-tab="drawings">Gambar Proyektif</button>
+      </div>
+
+      <section id="tab-overview">
+        <div class="kpi-grid" id="kpiGrid"></div>
+        <div class="card">
+          <h2 style="font-size:15px;margin:0 0 12px;">Distribusi Pengguna per Jenjang</h2>
+          <table id="stageTable"><thead><tr><th>Jenjang</th><th>Jumlah Pengguna</th></tr></thead><tbody></tbody></table>
+        </div>
+        <div class="card">
+          <h2 style="font-size:15px;margin:0 0 12px;">Performa per Kategori</h2>
+          <table id="catTable"><thead><tr><th>Kategori</th><th>Total Sesi</th><th>Rata-rata Skor</th><th>Tingkat Lulus</th></tr></thead><tbody></tbody></table>
+        </div>
+      </section>
+
+      <section id="tab-users" class="hidden">
+        <div class="card" style="overflow-x:auto;">
+          <table id="usersTable">
+            <thead><tr><th>Nama</th><th>Jenjang</th><th>Kelas</th><th>Onboarding</th><th>EXP / Lv</th><th>Streak</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="tab-sessions" class="hidden">
+        <div class="card" style="overflow-x:auto;">
+          <table id="sessionsTable">
+            <thead><tr><th>Pengguna</th><th>Jenjang</th><th>Kategori</th><th>Level</th><th>Skor</th><th>Status</th><th>EXP</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="tab-drawings" class="hidden">
+        <div id="drawingsGallery" class="gallery"></div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const KEY_STORAGE = 'nalarin_admin_key';
+    const loginView = document.getElementById('loginView');
+    const dashView = document.getElementById('dashView');
+    const loginErr = document.getElementById('loginErr');
+    const dashErr = document.getElementById('dashErr');
+
+    function getKey() { return sessionStorage.getItem(KEY_STORAGE) || ''; }
+
+    async function adminFetch(url) {
+      const res = await fetch(url, { headers: { 'X-Admin-Key': getKey() } });
+      if (res.status === 401 || res.status === 503) {
+        const body = await res.json().catch(() => ({}));
+        throw new Error(body?.error?.message || 'Akses ditolak.');
+      }
+      if (!res.ok) throw new Error('Gagal memuat data (' + res.status + ').');
+      return res;
+    }
+
+    async function loadDashboard() {
+      dashErr.style.display = 'none';
+      try {
+        const [ovRes, usrRes, drwRes] = await Promise.all([
+          adminFetch('/api/v1/admin/overview'),
+          adminFetch('/api/v1/admin/users?limit=50'),
+          adminFetch('/api/v1/admin/drawings'),
+        ]);
+        const ov = await ovRes.json();
+        const usr = await usrRes.json();
+        const drw = await drwRes.json();
+
+        document.getElementById('kpiGrid').innerHTML = [
+          ['Total Pengguna', ov.kpi.totalUsers],
+          ['Onboarding Selesai', ov.kpi.completedOnboarding],
+          ['Total Sesi Tes', ov.kpi.totalSessions],
+          ['Rata-rata Skor', ov.kpi.avgScore + '%'],
+        ].map(([label, val]) => `<div class="kpi"><div class="kpi-label">${label}</div><div class="kpi-val">${val}</div></div>`).join('');
+
+        document.querySelector('#stageTable tbody').innerHTML = Object.entries(ov.usersByStage)
+          .map(([st, cnt]) => `<tr><td>${st}</td><td>${cnt}</td></tr>`).join('');
+
+        document.querySelector('#catTable tbody').innerHTML = Object.entries(ov.byCategory)
+          .map(([cat, b]) => `<tr><td>${cat}</td><td>${b.totalSessions}</td><td>${b.avgScore}%</td><td>${b.passRate}%</td></tr>`).join('');
+
+        document.querySelector('#usersTable tbody').innerHTML = usr.users.length
+          ? usr.users.map((u) => `<tr>
+              <td>${u.displayName}</td>
+              <td>${u.stage}</td>
+              <td>${u.grade ?? '-'}</td>
+              <td><span class="pill ${u.onboardingStep === 'DONE' ? 'ok' : ''}">${u.onboardingStep}</span></td>
+              <td>${u.totalExp} EXP (Lv ${u.profileLevel})</td>
+              <td>${u.streakDays} hari</td>
+            </tr>`).join('')
+          : '<tr><td colspan="6" class="sub">Belum ada pengguna.</td></tr>';
+
+        document.querySelector('#sessionsTable tbody').innerHTML = ov.recentSessions.length
+          ? ov.recentSessions.map((s) => `<tr>
+              <td>${s.displayName}</td>
+              <td>${s.stage}</td>
+              <td>${s.category}</td>
+              <td>Lv ${s.level}</td>
+              <td>${Math.round(s.score)}%</td>
+              <td><span class="pill ${s.passed ? 'ok' : 'fail'}">${s.passed ? 'Lulus' : 'Belum'}</span></td>
+              <td>+${s.gainedExp}</td>
+            </tr>`).join('')
+          : '<tr><td colspan="7" class="sub">Belum ada sesi selesai.</td></tr>';
+
+        const gallery = document.getElementById('drawingsGallery');
+        if (!drw.drawings.length) {
+          gallery.innerHTML = '<div class="sub">Belum ada gambar proyektif yang diunggah.</div>';
+        } else {
+          gallery.innerHTML = '';
+          for (const d of drw.drawings) {
+            const card = document.createElement('div');
+            card.className = 'draw-card';
+            const img = document.createElement('img');
+            img.alt = d.fileName;
+            const meta = document.createElement('div');
+            meta.className = 'draw-meta';
+            meta.textContent = `${d.fileName} (${Math.round(d.sizeBytes / 1024)} KB)`;
+            card.appendChild(img);
+            card.appendChild(meta);
+            gallery.appendChild(card);
+            adminFetch('/api/v1/admin/drawings/' + encodeURIComponent(d.fileName))
+              .then((r) => r.blob())
+              .then((blob) => { img.src = URL.createObjectURL(blob); })
+              .catch(() => {});
+          }
+        }
+
+        document.getElementById('lastUpdated').textContent = 'Diperbarui: ' + new Date().toLocaleTimeString('id-ID');
+        loginView.classList.add('hidden');
+        dashView.classList.remove('hidden');
+      } catch (err) {
+        if (dashView.classList.contains('hidden')) {
+          loginErr.textContent = err.message;
+          loginErr.style.display = 'block';
+        } else {
+          dashErr.textContent = err.message;
+          dashErr.style.display = 'block';
+        }
+      }
+    }
+
+    document.getElementById('btnLogin').addEventListener('click', () => {
+      loginErr.style.display = 'none';
+      const val = document.getElementById('adminKeyInput').value.trim();
+      if (!val) {
+        loginErr.textContent = 'Masukkan ADMIN_KEY terlebih dahulu.';
+        loginErr.style.display = 'block';
+        return;
+      }
+      sessionStorage.setItem(KEY_STORAGE, val);
+      loadDashboard();
+    });
+
+    document.getElementById('btnRefresh').addEventListener('click', loadDashboard);
+    document.getElementById('btnLogout').addEventListener('click', () => {
+      sessionStorage.removeItem(KEY_STORAGE);
+      dashView.classList.add('hidden');
+      loginView.classList.remove('hidden');
+      document.getElementById('adminKeyInput').value = '';
+    });
+
+    document.querySelectorAll('.tab').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        const target = btn.dataset.tab;
+        ['overview', 'users', 'sessions', 'drawings'].forEach((id) => {
+          document.getElementById('tab-' + id).classList.toggle('hidden', id !== target);
+        });
+      });
+    });
+
+    if (getKey()) loadDashboard();
+  </script>
+</body>
+</html>

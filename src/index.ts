@@ -1,5 +1,6 @@
 import express from 'express';
 import cors from 'cors';
+import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
 import { Stage, STAGE_ORDER } from './stage-config';
@@ -10,6 +11,8 @@ import {
   createAuthSession,
   createTestSession,
   evaluateSessionSubmission,
+  getAdminOverview,
+  getAdminUsers,
   getOrCreateProgress,
   getProfile,
   getSessionHistory,
@@ -72,6 +75,26 @@ function requireAuth(req: AuthedRequest, res: express.Response, next: express.Ne
     return;
   }
   req.authUserId = verified.userId;
+  next();
+}
+
+function requireAdmin(req: express.Request, res: express.Response, next: express.NextFunction) {
+  const configuredKey = process.env.ADMIN_KEY || (process.env.NODE_ENV === 'production' ? '' : 'dev-admin-key');
+  if (!configuredKey) {
+    res.status(503).json({
+      error: { code: 'ADMIN_DISABLED', message: 'ADMIN_KEY belum dikonfigurasi pada environment produksi.', details: {} },
+    });
+    return;
+  }
+  const provided = String(req.headers['x-admin-key'] || '');
+  const a = Buffer.from(provided);
+  const b = Buffer.from(configuredKey);
+  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) {
+    res.status(401).json({
+      error: { code: 'ADMIN_UNAUTHORIZED', message: 'Kunci admin tidak valid.', details: {} },
+    });
+    return;
+  }
   next();
 }
 
@@ -231,6 +254,56 @@ app.post('/api/v1/tests/projective-drawing', requireAuth, (req: AuthedRequest, r
   fs.writeFileSync(filePath, base64Data, 'base64');
 
   res.json({ saved: true, fileName });
+});
+
+app.get('/api/v1/admin/overview', requireAdmin, (_req, res) => {
+  try {
+    res.json(getAdminOverview());
+  } catch (err) {
+    sendError(res, err);
+  }
+});
+
+app.get('/api/v1/admin/users', requireAdmin, (req, res) => {
+  try {
+    const limit = Number(req.query.limit || 50);
+    res.json({ users: getAdminUsers(limit) });
+  } catch (err) {
+    sendError(res, err);
+  }
+});
+
+app.get('/api/v1/admin/drawings', requireAdmin, (_req, res) => {
+  try {
+    const uploadsDir = path.join(__dirname, '../uploads/drawings');
+    fs.mkdirSync(uploadsDir, { recursive: true });
+    const files = fs
+      .readdirSync(uploadsDir)
+      .filter((f) => f.endsWith('.png'))
+      .map((fileName) => {
+        const stat = fs.statSync(path.join(uploadsDir, fileName));
+        return { fileName, sizeBytes: stat.size, modifiedAt: stat.mtime.toISOString() };
+      })
+      .sort((a, b) => b.modifiedAt.localeCompare(a.modifiedAt))
+      .slice(0, 60);
+    res.json({ drawings: files });
+  } catch (err) {
+    sendError(res, err);
+  }
+});
+
+app.get('/api/v1/admin/drawings/:fileName', requireAdmin, (req, res) => {
+  const fileName = String(req.params.fileName || '');
+  if (!/^[a-zA-Z0-9._-]+\.png$/.test(fileName)) {
+    res.status(400).json({ error: { code: 'INVALID_FILE_NAME', message: 'Nama file tidak valid.', details: {} } });
+    return;
+  }
+  const filePath = path.join(__dirname, '../uploads/drawings', fileName);
+  if (!fs.existsSync(filePath)) {
+    res.status(404).json({ error: { code: 'NOT_FOUND', message: 'Gambar tidak ditemukan.', details: {} } });
+    return;
+  }
+  res.sendFile(filePath);
 });
 
 if (require.main === module) {
