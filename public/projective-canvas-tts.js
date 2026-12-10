@@ -23,15 +23,72 @@
       localStorage.setItem('appvkotest_tts_muted', this.muted ? '1' : '0');
       if (this.muted) this.stop();
     },
-    speak(text) {
+    _speakTimer: null,
+    _cachedVoice: null,
+    pickVoice() {
+      if (!this.supported()) return null;
+      const voices = window.speechSynthesis.getVoices() || [];
+      const idVoices = voices.filter((v) => /^id[-_]?/i.test(v.lang || ''));
+      const chosen =
+        idVoices.find((v) => /natural|neural|google|microsoft/i.test(v.name || '')) ||
+        idVoices[0] ||
+        null;
+      if (chosen) this._cachedVoice = chosen;
+      return this._cachedVoice;
+    },
+    speak(text, stage) {
       if (!this.supported() || this.muted || !text) return;
       this.stop();
-      const u = new SpeechSynthesisUtterance(String(text));
-      u.lang = 'id-ID';
-      u.rate = 0.9;
-      window.speechSynthesis.speak(u);
+      const cleaned = String(text)
+        .replace(/\.{3}|…|·/g, ', ')
+        .replace(/\s+/g, ' ')
+        .trim();
+      if (!cleaned) return;
+
+      const isChild = String(stage || '').toUpperCase() === 'SD';
+      const baseRate = isChild ? 0.92 : 0.98;
+      const basePitch = isChild ? 1.04 : 1.0;
+      const clauses = cleaned.split(/(?<=[.?!:;])\s+/).filter(Boolean);
+      const voice = this.pickVoice();
+
+      const speakNext = (idx) => {
+        if (this.muted || idx >= clauses.length) return;
+        const clause = clauses[idx];
+        const u = new SpeechSynthesisUtterance(clause);
+        u.lang = 'id-ID';
+        if (voice) u.voice = voice;
+        let pauseMs = 200;
+        if (clause.endsWith('?')) {
+          u.pitch = Math.min(1.2, basePitch + 0.06);
+          u.rate = Math.max(0.8, baseRate * 0.95);
+          pauseMs = 260;
+        } else if (clause.endsWith('!')) {
+          u.pitch = Math.min(1.2, basePitch + 0.04);
+          u.rate = Math.min(1.15, baseRate * 1.02);
+          pauseMs = 240;
+        } else if (clause.endsWith(':') || clause.endsWith(';')) {
+          u.pitch = basePitch;
+          u.rate = Math.max(0.8, baseRate * 0.98);
+          pauseMs = 180;
+        } else {
+          u.pitch = basePitch;
+          u.rate = baseRate;
+        }
+        u.onend = () => {
+          if (idx + 1 < clauses.length && !this.muted) {
+            this._speakTimer = setTimeout(() => speakNext(idx + 1), pauseMs);
+          }
+        };
+        window.speechSynthesis.speak(u);
+      };
+
+      speakNext(0);
     },
     stop() {
+      if (this._speakTimer) {
+        clearTimeout(this._speakTimer);
+        this._speakTimer = null;
+      }
       if (this.supported()) window.speechSynthesis.cancel();
     },
     attach(btn, getText) {
