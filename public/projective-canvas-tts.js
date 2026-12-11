@@ -148,6 +148,8 @@
       let activeSize = SIZES[1].width;
       let drawingMs = 0;
       let pointerDownAt = null;
+      let firstStrokeAt = null;
+      let tickTimer = null;
 
       host.innerHTML = `
         <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px;">
@@ -189,10 +191,16 @@
       }
 
       function notify() {
-        const totalMs = drawingMs + (pointerDownAt ? Date.now() - pointerDownAt : 0);
+        const dragMs = drawingMs + (pointerDownAt ? Date.now() - pointerDownAt : 0);
+        const elapsedMs = firstStrokeAt ? Date.now() - firstStrokeAt : 0;
+        const totalMs = Math.max(dragMs, elapsedMs);
         const valid = strokes.length >= minStrokes && totalMs >= minDurationMs;
         statusEl.textContent = `Goresan: ${strokes.length}/${minStrokes} · Waktu: ${Math.floor(totalMs / 1000)}d/${Math.floor(minDurationMs / 1000)}d`;
         onChange({ strokeCount: strokes.length, drawingMs: totalMs, valid });
+        if (valid && tickTimer) {
+          clearInterval(tickTimer);
+          tickTimer = null;
+        }
       }
 
       let currentStroke = null;
@@ -203,6 +211,19 @@
 
       canvas.onpointerdown = (e) => {
         pointerDownAt = Date.now();
+        if (!firstStrokeAt) {
+          firstStrokeAt = pointerDownAt;
+          if (!tickTimer) {
+            tickTimer = setInterval(() => {
+              if (!document.body.contains(host)) {
+                clearInterval(tickTimer);
+                tickTimer = null;
+                return;
+              }
+              notify();
+            }, 400);
+          }
+        }
         currentStroke = { color: activeColor, size: activeSize, points: [getPt(e)] };
         canvas.setPointerCapture(e.pointerId);
       };
