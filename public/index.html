@@ -931,6 +931,7 @@
             <div class="muted">${q.category} · Level ${state.level} (${state.idx + 1}/${state.questions.length})</div>
             ${ttsBar}
             ${timerHtml}
+            ${q.imageUrl ? `<img src="${q.imageUrl}" alt="Ilustrasi soal ketelitian" style="width:100%;max-height:240px;object-fit:contain;border-radius:10px;margin:8px 0;border:1px solid var(--line);" />` : ''}
             <h2 style="font-size:var(--q-size);">${q.promptText}</h2>
             ${(q.options || []).map(opt => `<button class="btn soft" onclick="answerTest('${opt.replace(/'/g, "\\'")}')">${opt}</button>`).join('')}
           </div>`;

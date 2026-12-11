@@ -13,6 +13,7 @@ export interface Question {
   level: number; // 0 to 10
   type: QuestionType;
   promptText: string;
+  imageUrl?: string;
   options?: string[];
   correctAnswer?: string;
   explanation?: string;

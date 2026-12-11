@@ -275,8 +275,90 @@ function generateCognitiveQuestion(rng: () => number, id: string, level: number,
   return generateAnalogyQuestion(rng, id, level, stage);
 }
 
+const VISUAL_ACCURACY_BANK: Array<{
+  imageUrl: string;
+  promptText: string;
+  answer: string;
+  distractors: string[];
+  explanation: string;
+}> = [
+  {
+    imageUrl: '/assets/accuracy/desk-study.jpg',
+    promptText: 'Amati ilustrasi meja belajar di atas. Objek manakah yang TIDAK terdapat pada gambar?',
+    answer: 'Jam dinding',
+    distractors: ['Lampu meja', 'Kaktus kecil', 'Cangkir biru'],
+    explanation: 'Pada gambar terdapat laptop, lampu meja kuning, cangkir biru, tumpukan buku, dan kaktus kecil, namun tidak ada jam dinding.',
+  },
+  {
+    imageUrl: '/assets/accuracy/desk-study.jpg',
+    promptText: 'Perhatikan detail warna pada ilustrasi meja belajar. Warna apakah lampu meja di sisi kiri?',
+    answer: 'Kuning',
+    distractors: ['Merah', 'Hijau', 'Hitam'],
+    explanation: 'Lampu meja yang berada di sisi kiri meja berwarna kuning.',
+  },
+  {
+    imageUrl: '/assets/accuracy/park-scene.jpg',
+    promptText: 'Amati ilustrasi taman kota di atas. Warna apakah sepeda yang terparkir di dekat bangku?',
+    answer: 'Merah',
+    distractors: ['Biru', 'Kuning', 'Putih'],
+    explanation: 'Sepeda yang terparkir di samping bangku kayu berwarna merah.',
+  },
+  {
+    imageUrl: '/assets/accuracy/park-scene.jpg',
+    promptText: 'Perhatikan detail ilustrasi taman di atas. Objek manakah yang TIDAK ada pada gambar?',
+    answer: 'Air mancur',
+    distractors: ['Bangku kayu', 'Lampu jalan', 'Sepeda merah'],
+    explanation: 'Pada gambar terdapat bangku kayu, sepeda merah, pohon hijau, lampu jalan, dan burung, tanpa air mancur.',
+  },
+  {
+    imageUrl: '/assets/accuracy/kitchen-table.jpg',
+    promptText: 'Amati ilustrasi meja dapur di atas. Objek manakah yang tergantung di dinding?',
+    answer: 'Jam dinding',
+    distractors: ['Cermin', 'Lukisan', 'Rak bumbu'],
+    explanation: 'Di bagian dinding atas terdapat sebuah jam dinding bundar.',
+  },
+  {
+    imageUrl: '/assets/accuracy/kitchen-table.jpg',
+    promptText: 'Perhatikan warna detail pada ilustrasi dapur di atas. Warna apakah ketel air yang terlihat?',
+    answer: 'Merah',
+    distractors: ['Biru', 'Hijau', 'Kuning'],
+    explanation: 'Ketel air di atas meja dapur berwarna merah.',
+  },
+  {
+    imageUrl: '/assets/accuracy/shelf-objects.jpg',
+    promptText: 'Amati ilustrasi rak buku di atas. Objek manakah yang TIDAK terdapat pada rak tersebut?',
+    answer: 'Headphone',
+    distractors: ['Globe biru', 'Piala emas', 'Kamera hitam'],
+    explanation: 'Di rak terdapat globe biru, piala emas, tanaman pakis, kamera hitam, dan jam weker merah, tanpa headphone.',
+  },
+  {
+    imageUrl: '/assets/accuracy/shelf-objects.jpg',
+    promptText: 'Perhatikan detail benda di rak buku. Warna apakah jam weker pada ilustrasi di atas?',
+    answer: 'Merah',
+    distractors: ['Hijau', 'Ungu', 'Abu-abu'],
+    explanation: 'Jam weker yang diletakkan di rak berwarna merah.',
+  },
+];
+
 function generateAccuracyQuestion(rng: () => number, id: string, level: number, stage: Stage): Question {
-  const variant = level >= 4 ? randInt(rng, 0, 1) : 0;
+  const variant = level >= 4 ? randInt(rng, 0, 2) : randInt(rng, 0, 1);
+
+  if (variant === 0) {
+    const item = VISUAL_ACCURACY_BANK[randInt(rng, 0, VISUAL_ACCURACY_BANK.length - 1)];
+    return {
+      id,
+      stage,
+      category: 'ACCURACY',
+      level,
+      type: 'TIMED_SYMBOL',
+      promptText: item.promptText,
+      imageUrl: item.imageUrl,
+      options: shuffle(rng, [item.answer, ...item.distractors]),
+      correctAnswer: item.answer,
+      explanation: item.explanation,
+      timeLimitSeconds: Math.max(12, 28 - level),
+    };
+  }
 
   if (variant === 1) {
     // Code-matching accuracy: find which code matches the reference exactly
