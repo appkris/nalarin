@@ -927,13 +927,20 @@
             minStrokes: 5, minDurationMs: 10000, onChange: (st) => { doneBtn.disabled = !st.valid; }
           });
         } else {
+          const pct = Math.round(((state.idx + 1) / Math.max(1, state.questions.length)) * 100);
           root.innerHTML = `<div class="panel">
-            <div class="muted">${q.category} · Level ${state.level} (${state.idx + 1}/${state.questions.length})</div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+              <div class="muted" style="margin:0;">${q.category} · Level ${state.level}</div>
+              <div class="muted" style="margin:0;font-weight:600;">Soal ${state.idx + 1} / ${state.questions.length}</div>
+            </div>
+            <div style="height:6px;background:var(--line);border-radius:999px;overflow:hidden;margin-bottom:10px;">
+              <div style="height:100%;width:${pct}%;background:var(--accent);transition:width .2s;"></div>
+            </div>
             ${ttsBar}
             ${timerHtml}
             ${q.imageUrl ? `<img src="${q.imageUrl}" alt="Ilustrasi soal ketelitian" style="width:100%;max-height:240px;object-fit:contain;border-radius:10px;margin:8px 0;border:1px solid var(--line);" />` : ''}
             <h2 style="font-size:var(--q-size);">${q.promptText}</h2>
-            ${(q.options || []).map(opt => `<button class="btn soft" onclick="answerTest('${opt.replace(/'/g, "\\'")}')">${opt}</button>`).join('')}
+            ${(q.options || []).map((opt, idx) => `<button class="btn soft" style="display:flex;align-items:center;gap:10px;text-align:left;" onclick="answerTest('${opt.replace(/'/g, "\\'")}')"><span style="display:inline-block;min-width:26px;text-align:center;padding:2px 6px;border-radius:6px;background:var(--card);border:1px solid var(--line);font-size:12px;font-weight:700;">${String.fromCharCode(65 + idx)}</span><span>${opt}</span></button>`).join('')}
           </div>`;
         }
         window.Tts.attach(document.getElementById('btnBaca'), () => q.promptText);
