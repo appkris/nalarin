@@ -11,6 +11,7 @@ import {
   createAuthSession,
   createTestSession,
   evaluateSessionSubmission,
+  generateRecoveryCode,
   getAdminOverview,
   getAdminUsers,
   getOrCreateProgress,
@@ -18,6 +19,7 @@ import {
   getSessionHistory,
   getSessionReview,
   handleOnboardingStep,
+  recoverAccountByCode,
   updateGrade,
   verifyAuthToken,
 } from './store';
@@ -100,6 +102,28 @@ function requireAdmin(req: express.Request, res: express.Response, next: express
 
 app.get('/health', (_req, res) => {
   res.json({ status: 'ok', service: 'appvkotest-backend' });
+});
+
+app.post('/api/v1/auth/recovery-code', requireAuth, (req: AuthedRequest, res) => {
+  try {
+    res.json(generateRecoveryCode(req.authUserId!));
+  } catch (err) {
+    sendError(res, err);
+  }
+});
+
+app.post('/api/v1/auth/recover', (req, res) => {
+  const ip = req.ip || req.socket.remoteAddress || 'unknown';
+  if (!checkAuthRateLimit(ip)) {
+    res.status(429).json({ error: { code: 'RATE_LIMITED', message: 'Terlalu banyak permintaan. Coba lagi sebentar.', details: {} } });
+    return;
+  }
+  try {
+    const { recoveryCode } = (req.body || {}) as { recoveryCode?: string };
+    res.json(recoverAccountByCode(recoveryCode || ''));
+  } catch (err) {
+    sendError(res, err);
+  }
 });
 
 if (process.env.NODE_ENV !== 'production') {

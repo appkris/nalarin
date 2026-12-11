@@ -124,10 +124,16 @@ export function migrateSchema(targetDb: any): void {
   const answerCols = targetDb.prepare('PRAGMA table_info(session_answers)').all() as Array<{ name: string }>;
   const addColIfMissing = (table: string, cols: Array<{ name: string }>, colName: string, def: string) => {
     if (!cols.some((c) => c.name === colName)) {
-      targetDb.exec(`ALTER TABLE ${table} ADD COLUMN ${colName} ${def}`);
+      try {
+        targetDb.exec(`ALTER TABLE ${table} ADD COLUMN ${colName} ${def}`);
+      } catch {
+        // Ignore if another parallel process added the column first
+      }
     }
   };
   addColIfMissing('session_answers', answerCols, 'explanation', 'TEXT');
+  const userCols = targetDb.prepare('PRAGMA table_info(users)').all() as Array<{ name: string }>;
+  addColIfMissing('users', userCols, 'recovery_code_hash', 'TEXT');
   addColIfMissing('test_sessions', sessionCols, 'stage', "TEXT NOT NULL DEFAULT 'SD'");
   addColIfMissing('test_sessions', sessionCols, 'purpose', "TEXT NOT NULL DEFAULT 'LEVEL'");
   addColIfMissing('test_sessions', sessionCols, 'submitted_at', 'TEXT');
@@ -1126,4 +1132,32 @@ export function getAdminUsers(limit = 50) {
       onboardingCompletedAt: u.onboarding_completed_at,
     };
   });
+}
+
+export function generateRecoveryCode(userId: string): { recoveryCode: string } {
+  ensureUserRow(userId);
+  const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const pick = (len: number) =>
+    Array.from({ length: len }, () => alphabet[crypto.randomInt(0, alphabet.length)]).join('');
+  const recoveryCode = `NLR-${pick(4)}-${pick(4)}`;
+  const hash = crypto.createHash('sha256').update(recoveryCode).digest('hex');
+  db.prepare('UPDATE users SET recovery_code_hash = ? WHERE id = ?').run(hash, userId);
+  return { recoveryCode };
+}
+
+export function recoverAccountByCode(recoveryCode: string): { userId: string; token: string; expiresAt: string } {
+  const normalized = String(recoveryCode || '').trim().toUpperCase();
+  if (!/^NLR-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(normalized)) {
+    throw new ApiError(400, 'INVALID_RECOVERY_CODE', 'Format kode pemulihan tidak valid.');
+  }
+  const hash = crypto.createHash('sha256').update(normalized).digest('hex');
+  const user = db.prepare('SELECT id FROM users WHERE recovery_code_hash = ?').get(hash) as { id: string } | undefined;
+  if (!user) {
+    throw new ApiError(404, 'RECOVERY_CODE_NOT_FOUND', 'Kode pemulihan tidak ditemukan.');
+  }
+  const token = crypto.randomBytes(32).toString('hex');
+  const tokenHash = crypto.createHash('sha256').update(token).digest('hex');
+  const expiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
+  db.prepare('INSERT INTO auth_tokens (token_hash, user_id, expires_at) VALUES (?, ?, ?)').run(tokenHash, user.id, expiresAt);
+  return { userId: user.id, token, expiresAt };
 }
