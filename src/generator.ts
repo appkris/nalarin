@@ -60,20 +60,58 @@ function generateNumberSequence(rng: () => number, id: string, level: number, st
   let answer: number;
   let explanation: string;
 
+  const patternPick = randInt(rng, 0, 2);
+
   if (level >= 6 && (stage === 'SMA' || stage === 'KULIAH' || stage === 'KERJA')) {
-    // Alternating two-step pattern
-    const a = randInt(rng, 2, 10 + level);
-    const d1 = randInt(rng, 2, 5 + mult);
-    const d2 = randInt(rng, 1, 4);
-    seq = [a, a + d1, a + d1 - d2, a + 2 * d1 - d2];
-    answer = a + 2 * d1 - 2 * d2;
-    explanation = `Pola bergantian +${d1} lalu -${d2}, sehingga bilangan berikutnya adalah ${seq[3]} - ${d2} = ${answer}.`;
+    if (patternPick === 0) {
+      // Alternating two-step pattern
+      const a = randInt(rng, 2, 10 + level);
+      const d1 = randInt(rng, 2, 5 + mult);
+      const d2 = randInt(rng, 1, 4);
+      seq = [a, a + d1, a + d1 - d2, a + 2 * d1 - d2];
+      answer = a + 2 * d1 - 2 * d2;
+      explanation = `Pola bergantian +${d1} lalu -${d2}, sehingga bilangan berikutnya adalah ${seq[3]} - ${d2} = ${answer}.`;
+    } else if (patternPick === 1) {
+      // Fibonacci-like additive pattern
+      const a = randInt(rng, 1, 5);
+      const b = randInt(rng, 2, 7);
+      const c = a + b;
+      const d = b + c;
+      seq = [a, b, c, d];
+      answer = c + d;
+      explanation = `Setiap bilangan adalah jumlah dua bilangan sebelumnya (${c} + ${d} = ${answer}).`;
+    } else {
+      // Multiplicative + constant offset
+      const start = randInt(rng, 1, 4);
+      const add = randInt(rng, 1, 3);
+      const n2 = start * 2 + add;
+      const n3 = n2 * 2 + add;
+      const n4 = n3 * 2 + add;
+      seq = [start, n2, n3, n4];
+      answer = n4 * 2 + add;
+      explanation = `Setiap bilangan dikali 2 lalu ditambah ${add}, sehingga ${n4} × 2 + ${add} = ${answer}.`;
+    }
   } else if (level >= 3 && stage !== 'SD') {
-    const start = randInt(rng, 2, 6 + mult * 2);
-    const baseStep = randInt(rng, 1, 3 + Math.floor(level / 2));
-    seq = [start, start + baseStep, start + baseStep * 3, start + baseStep * 6];
-    answer = start + baseStep * 10;
-    explanation = `Selisih bertambah bertingkat (+${baseStep}, +${baseStep * 2}, +${baseStep * 3}, +${baseStep * 4}), sehingga hasilnya ${seq[3]} + ${baseStep * 4} = ${answer}.`;
+    if (patternPick === 0) {
+      const start = randInt(rng, 2, 6 + mult * 2);
+      const baseStep = randInt(rng, 1, 3 + Math.floor(level / 2));
+      seq = [start, start + baseStep, start + baseStep * 3, start + baseStep * 6];
+      answer = start + baseStep * 10;
+      explanation = `Selisih bertambah bertingkat (+${baseStep}, +${baseStep * 2}, +${baseStep * 3}, +${baseStep * 4}), sehingga hasilnya ${seq[3]} + ${baseStep * 4} = ${answer}.`;
+    } else if (patternPick === 1) {
+      // Geometric doubling
+      const start = randInt(rng, 1, 5);
+      seq = [start, start * 2, start * 4, start * 8];
+      answer = start * 16;
+      explanation = `Setiap bilangan dikali 2 dari bilangan sebelumnya (${seq[3]} × 2 = ${answer}).`;
+    } else {
+      // Fibonacci-like
+      const a = randInt(rng, 1, 4);
+      const b = randInt(rng, 2, 5);
+      seq = [a, b, a + b, a + 2 * b];
+      answer = seq[2] + seq[3];
+      explanation = `Setiap bilangan merupakan penjumlahan dua bilangan sebelumnya (${seq[2]} + ${seq[3]} = ${answer}).`;
+    }
   } else {
     const step = randInt(rng, 1, Math.max(2, level + mult));
     const start = randInt(rng, 1, 5 + level * 2 + mult * 3);
@@ -266,13 +304,223 @@ function generateAnalogyQuestion(rng: () => number, id: string, level: number, s
   };
 }
 
-function generateCognitiveQuestion(rng: () => number, id: string, level: number, stage: Stage): Question {
-  const variant = randInt(rng, 0, 4);
+const SYLLOGISM_BANK: Record<Stage, Array<{ prompt: string; answer: string; distractors: string[]; explanation: string }>> = {
+  SD: [
+    {
+      prompt: 'Semua kucing adalah hewan. Milo adalah seekor kucing. Kesimpulan yang benar adalah...',
+      answer: 'Milo adalah hewan',
+      distractors: ['Semua hewan adalah kucing', 'Milo bukan hewan', 'Milo bisa terbang'],
+      explanation: 'Karena semua kucing adalah hewan dan Milo adalah kucing, maka Milo pasti hewan.',
+    },
+    {
+      prompt: 'Jika hujan turun, halaman menjadi basah. Hari ini hujan turun. Maka...',
+      answer: 'Halaman menjadi basah',
+      distractors: ['Halaman tetap kering', 'Matahari terik', 'Tidak terjadi apa-apa'],
+      explanation: 'Syarat hujan turun terpenuhi, sehingga akibatnya halaman menjadi basah.',
+    },
+    {
+      prompt: 'Semua buah apel di keranjang berwarna merah. Rani mengambil satu buah apel dari keranjang. Warna apel Rani adalah...',
+      answer: 'Merah',
+      distractors: ['Hijau', 'Kuning', 'Biru'],
+      explanation: 'Karena seluruh apel di keranjang berwarna merah, apel yang diambil Rani pasti merah.',
+    },
+  ],
+  SMP: [
+    {
+      prompt: 'Semua siswa kelas 8 wajib mengikuti pramuka. Dimas adalah siswa kelas 8. Kesimpulan yang tepat adalah...',
+      answer: 'Dimas wajib mengikuti pramuka',
+      distractors: ['Semua peserta pramuka kelas 8', 'Dimas tidak ikut pramuka', 'Hanya Dimas yang ikut pramuka'],
+      explanation: 'Dimas termasuk anggota himpunan siswa kelas 8, sehingga aturan wajib pramuka berlaku baginya.',
+    },
+    {
+      prompt: 'Jika belajar rutin, nilai ujian meningkat. Nilai ujian Sinta tidak meningkat. Kesimpulan logisnya adalah...',
+      answer: 'Sinta tidak belajar rutin',
+      distractors: ['Sinta belajar terlalu lama', 'Ujian sangat mudah', 'Sinta pasti juara kelas'],
+      explanation: 'Dengan modus tollens (jika P maka Q; bukan Q, maka bukan P), Sinta tidak belajar rutin.',
+    },
+    {
+      prompt: 'Sebagian pelari adalah pelajar. Semua pelajar membawa kartu identitas. Maka...',
+      answer: 'Sebagian pelari membawa kartu identitas',
+      distractors: ['Semua pelari adalah pelajar', 'Tidak ada pelari yang membawa kartu', 'Semua pembawa kartu adalah pelari'],
+      explanation: 'Pelari yang juga berstatus pelajar pasti membawa kartu identitas.',
+    },
+  ],
+  SMA: [
+    {
+      prompt: 'Semua peserta olimpiade memiliki skor minimal 80. Sebagian siswa SMA B adalah peserta olimpiade. Kesimpulan yang sah adalah...',
+      answer: 'Sebagian siswa SMA B memiliki skor minimal 80',
+      distractors: ['Semua siswa SMA B ikut olimpiade', 'Tidak ada siswa SMA B berskor 80', 'Semua pemilik skor 80 dari SMA B'],
+      explanation: 'Irisan siswa SMA B yang menjadi peserta olimpiade pasti memenuhi syarat skor minimal 80.',
+    },
+    {
+      prompt: 'Jika server aktif, aplikasi dapat diakses. Saat ini aplikasi tidak dapat diakses. Kesimpulan yang valid adalah...',
+      answer: 'Server tidak aktif',
+      distractors: ['Server sedang aktif', 'Pengguna lupa kata sandi', 'Aplikasi selalu aktif'],
+      explanation: 'Berdasarkan aturan kontraposisi (¬Q → ¬P), jika aplikasi tidak dapat diakses maka server tidak aktif.',
+    },
+    {
+      prompt: 'Tidak ada logam yang bersifat isolator listrik. Tembaga adalah logam. Maka...',
+      answer: 'Tembaga bukan isolator listrik',
+      distractors: ['Tembaga adalah isolator listrik', 'Sebagian tembaga isolator', 'Semua konduktor adalah tembaga'],
+      explanation: 'Karena tidak ada logam yang isolator dan tembaga adalah logam, tembaga bukan isolator.',
+    },
+  ],
+  KULIAH: [
+    {
+      prompt: 'Semua jurnal terindeks melalui proses peer-review. Artikel X dimuat di jurnal terindeks. Kesimpulan deduktifnya adalah...',
+      answer: 'Artikel X telah melalui proses peer-review',
+      distractors: ['Semua artikel peer-review terindeks', 'Artikel X tidak direview', 'Hanya artikel X yang terindeks'],
+      explanation: 'Silogisme kategoris: semua A adalah B; X adalah A; maka X adalah B.',
+    },
+    {
+      prompt: 'Jika sampel terlalu kecil, margin of error melebar. Margin of error penelitian ini tidak melebar. Maka...',
+      answer: 'Sampel penelitian ini tidak terlalu kecil',
+      distractors: ['Sampel penelitian pasti 1000 orang', 'Hasil penelitian tidak valid', 'Sampel terlalu kecil'],
+      explanation: 'Modus tollens: P → Q dan ¬Q menyimpulkan ¬P (sampel tidak terlalu kecil).',
+    },
+    {
+      prompt: 'Sebagian mahasiswa mengambil mata kuliah statistika. Semua pengambil statistika wajib praktikum lab. Kesimpulan yang tepat adalah...',
+      answer: 'Sebagian mahasiswa wajib praktikum lab',
+      distractors: ['Semua mahasiswa wajib praktikum lab', 'Tidak ada mahasiswa yang praktikum', 'Semua praktikan mengambil semua mata kuliah'],
+      explanation: 'Mahasiswa yang mengambil statistika otomatis masuk dalam kelompok wajib praktikum lab.',
+    },
+  ],
+  KERJA: [
+    {
+      prompt: 'Semua proyek prioritas tinggi wajib ditinjau mingguan. Proyek Migrasi API adalah proyek prioritas tinggi. Maka...',
+      answer: 'Proyek Migrasi API wajib ditinjau mingguan',
+      distractors: ['Semua rapat mingguan membahas API', 'Proyek Migrasi API ditinjau bulanan', 'Tidak ada proyek lain yang ditinjau'],
+      explanation: 'Aturan umum berlaku penuh pada anggota kategori prioritas tinggi.',
+    },
+    {
+      prompt: 'Jika anggaran disetujui sebelum Jumat, pengadaan dimulai Senin. Pengadaan tidak dimulai Senin. Kesimpulan yang valid adalah...',
+      answer: 'Anggaran tidak disetujui sebelum Jumat',
+      distractors: ['Anggaran disetujui hari Kamis', 'Pengadaan dibatalkan permanen', 'Tim pengadaan libur'],
+      explanation: 'Dengan modus tollens, tidak tercapainya konsekuensi berarti syarat awal tidak terpenuhi.',
+    },
+    {
+      prompt: 'Tidak ada dokumen rahasia yang boleh dibagikan ke publik. Laporan Audit Q3 adalah dokumen rahasia. Maka...',
+      answer: 'Laporan Audit Q3 tidak boleh dibagikan ke publik',
+      distractors: ['Sebagian Laporan Audit Q3 boleh dipublikasikan', 'Semua dokumen publik adalah audit', 'Laporan Audit Q3 boleh dibagikan'],
+      explanation: 'Karena masuk kategori dokumen rahasia, larangan distribusi publik berlaku penuh.',
+    },
+  ],
+};
+
+const STORY_LOGIC_BANK: Record<Stage, Array<{ prompt: string; answer: string; distractors: string[]; explanation: string }>> = {
+  SD: [
+    {
+      prompt: 'Andi lebih tinggi dari Budi. Budi lebih tinggi dari Citra. Siapakah yang paling tinggi?',
+      answer: 'Andi',
+      distractors: ['Budi', 'Citra', 'Sama tinggi'],
+      explanation: 'Urutan dari paling tinggi: Andi > Budi > Citra.',
+    },
+    {
+      prompt: 'Di sebuah antrean, Lina berdiri tepat di depan Tono, dan Siska berdiri tepat di depan Lina. Siapa yang paling depan?',
+      answer: 'Siska',
+      distractors: ['Lina', 'Tono', 'Tidak dapat ditentukan'],
+      explanation: 'Urutan dari depan ke belakang: Siska → Lina → Tono.',
+    },
+  ],
+  SMP: [
+    {
+      prompt: 'Nilai Matematika Raka lebih tinggi dari Dito, tetapi lebih rendah dari Nadia. Siapa yang nilainya paling rendah?',
+      answer: 'Dito',
+      distractors: ['Raka', 'Nadia', 'Raka dan Dito'],
+      explanation: 'Urutan nilai dari tertinggi: Nadia > Raka > Dito.',
+    },
+    {
+      prompt: 'Kereta A berangkat 20 menit lebih awal dari Kereta B. Jika Kereta B berangkat pukul 08.15, pukul berapa Kereta A berangkat?',
+      answer: '07.55',
+      distractors: ['07.45', '08.05', '08.35'],
+      explanation: '08.15 dikurangi 20 menit adalah pukul 07.55.',
+    },
+  ],
+  SMA: [
+    {
+      prompt: 'Empat buku disusun bertumpuk: Fisika di atas Kimia, Biologi di bawah Kimia, dan Matematika paling atas. Buku apa yang berada di urutan kedua dari bawah?',
+      answer: 'Kimia',
+      distractors: ['Biologi', 'Fisika', 'Matematika'],
+      explanation: 'Urutan dari atas ke bawah: Matematika, Fisika, Kimia, Biologi. Kedua dari bawah adalah Kimia.',
+    },
+    {
+      prompt: 'Jika 3 hari sebelum hari Rabu adalah hari X, maka hari X adalah...',
+      answer: 'Minggu',
+      distractors: ['Sabtu', 'Senin', 'Kamis'],
+      explanation: 'Mundur 3 hari dari Rabu: Selasa (1), Senin (2), Minggu (3).',
+    },
+  ],
+  KULIAH: [
+    {
+      prompt: 'Dalam jadwal presentasi, Tim B maju setelah Tim A, Tim D maju sebelum Tim A, dan Tim C maju paling akhir. Tim manakah yang maju pertama?',
+      answer: 'Tim D',
+      distractors: ['Tim A', 'Tim B', 'Tim C'],
+      explanation: 'Urutan presentasi: Tim D → Tim A → Tim B → Tim C.',
+    },
+    {
+      prompt: 'Sebuah rapat dimulai pukul 13.40 dan berlangsung selama 1 jam 35 menit. Pukul berapa rapat berakhir?',
+      answer: '15.15',
+      distractors: ['15.05', '15.25', '14.55'],
+      explanation: '13.40 + 1 jam = 14.40; ditambah 35 menit menjadi 15.15.',
+    },
+  ],
+  KERJA: [
+    {
+      prompt: 'Dalam evaluasi 4 vendor, Vendor P lebih murah dari Q, Vendor R lebih mahal dari Q, dan Vendor S lebih murah dari P. Vendor mana yang paling murah?',
+      answer: 'Vendor S',
+      distractors: ['Vendor P', 'Vendor Q', 'Vendor R'],
+      explanation: 'Urutan harga dari termurah: S < P < Q < R.',
+    },
+    {
+      prompt: 'Tugas A butuh 2 hari dan harus selesai sebelum Tugas B (3 hari). Tugas C (4 hari) berjalan paralel dengan A dan B. Berapa hari minimal seluruh tugas selesai?',
+      answer: '5 hari',
+      distractors: ['4 hari', '7 hari', '9 hari'],
+      explanation: 'Jalur A + B membutuhkan 2 + 3 = 5 hari, sedangkan C paralel 4 hari. Waktu minimal adalah maksimum keduanya, yaitu 5 hari.',
+    },
+  ],
+};
+
+function generateSyllogismQuestion(rng: () => number, id: string, level: number, stage: Stage): Question {
+  const pool = SYLLOGISM_BANK[stage];
+  const item = pool[randInt(rng, 0, pool.length - 1)];
+  return {
+    id,
+    stage,
+    category: 'COGNITIVE',
+    level,
+    type: 'MULTIPLE_CHOICE',
+    promptText: item.prompt,
+    options: shuffle(rng, [item.answer, ...item.distractors]),
+    correctAnswer: item.answer,
+    explanation: item.explanation,
+  };
+}
+
+function generateStoryLogicQuestion(rng: () => number, id: string, level: number, stage: Stage): Question {
+  const pool = STORY_LOGIC_BANK[stage];
+  const item = pool[randInt(rng, 0, pool.length - 1)];
+  return {
+    id,
+    stage,
+    category: 'COGNITIVE',
+    level,
+    type: 'MULTIPLE_CHOICE',
+    promptText: item.prompt,
+    options: shuffle(rng, [item.answer, ...item.distractors]),
+    correctAnswer: item.answer,
+    explanation: item.explanation,
+  };
+}
+
+function generateCognitiveQuestion(rng: () => number, id: string, level: number, stage: Stage, forcedVariant?: number): Question {
+  const variant = forcedVariant !== undefined ? forcedVariant % 7 : randInt(rng, 0, 6);
   if (variant === 0) return generateNumberSequence(rng, id, level, stage);
   if (variant === 1) return generateLetterSequence(rng, id, level, stage);
   if (variant === 2) return generateWordLogic(rng, id, level, stage);
   if (variant === 3) return generateOddOneOut(rng, id, level, stage);
-  return generateAnalogyQuestion(rng, id, level, stage);
+  if (variant === 4) return generateAnalogyQuestion(rng, id, level, stage);
+  if (variant === 5) return generateSyllogismQuestion(rng, id, level, stage);
+  return generateStoryLogicQuestion(rng, id, level, stage);
 }
 
 const VISUAL_ACCURACY_BANK: Array<{
@@ -652,7 +900,10 @@ export function generateQuestionPacket(
   const rng = createRng(seed);
 
   if (category === 'COGNITIVE') {
-    return Array.from({ length: count }, (_, i) => generateCognitiveQuestion(rng, `${seed}-q${i}`, safeLevel, stage));
+    const variantDeck = shuffle(rng, [0, 1, 2, 3, 4, 5, 6]);
+    return Array.from({ length: count }, (_, i) =>
+      generateCognitiveQuestion(rng, `${seed}-q${i}`, safeLevel, stage, variantDeck[i % variantDeck.length]),
+    );
   }
   if (category === 'ACCURACY') {
     return Array.from({ length: count }, (_, i) => generateAccuracyQuestion(rng, `${seed}-q${i}`, safeLevel, stage));
@@ -692,8 +943,9 @@ export function generateQuestionPacket(
 export function generatePlacementPacket(stage: Stage, baseStartLevel: number, seed: string): Question[] {
   const rng = createRng(seed);
   const deltas = [-1, 0, 0, 1, 1, 2];
+  const variantDeck = shuffle(rng, [0, 1, 2, 3, 4, 5, 6]);
   return deltas.map((delta, i) => {
     const lvl = Math.max(0, Math.min(10, baseStartLevel + delta));
-    return generateCognitiveQuestion(rng, `${seed}-p${i}`, lvl, stage);
+    return generateCognitiveQuestion(rng, `${seed}-p${i}`, lvl, stage, variantDeck[i % variantDeck.length]);
   });
 }
