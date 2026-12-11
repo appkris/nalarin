@@ -13,7 +13,7 @@ import {
   STAGE_ORDER,
   suggestStageByAge,
 } from './stage-config';
-import { Question, ReviewItem, SessionPurpose, SubmitAnswer, SubmitResult, TestCategory, UserProgress } from './types';
+import { Question, ReviewItem, SessionInsight, SessionPurpose, SubmitAnswer, SubmitResult, TestCategory, UserProgress } from './types';
 
 // eslint-disable-next-line @typescript-eslint/no-var-requires
 const { DatabaseSync } = require('node:sqlite');
@@ -608,6 +608,68 @@ export function createTestSession(
   return { sessionId, stage, purpose, category: purpose === 'PLACEMENT' ? 'COGNITIVE' : category, level: safeLevel, questions };
 }
 
+function buildSessionInsight(
+  category: TestCategory,
+  score: number,
+  answers: SubmitAnswer[],
+): SessionInsight {
+  const times = answers.map((a) => a.responseTimeMs).filter((t): t is number => typeof t === 'number' && t > 0);
+  const avgMs = times.length > 0 ? Math.round(times.reduce((s, v) => s + v, 0) / times.length) : null;
+  const avgSec = avgMs != null ? (avgMs / 1000).toFixed(1) : null;
+
+  if (category === 'PROJECTIVE') {
+    const durText = avgSec ? `Kamu meluangkan sekitar ${avgSec} detik untuk mengekspresikan gambar ini.` : 'Kamu telah menyelesaikan sesi menggambar proyektif.';
+    return {
+      title: 'Refleksi Ekspresi Visual',
+      summary: `${durText} Latihan ini melatih ketekunan, koordinasi visual, dan keberanian menuangkan ide secara bebas.`,
+      suggestion: 'Coba eksplorasi variasi warna dan detail lebih kaya pada level berikutnya. (Catatan: ini refleksi latihan, bukan diagnosis psikologis.)',
+    };
+  }
+
+  if (category === 'SITUATIONAL') {
+    if (score >= 80) {
+      return {
+        title: 'Pengambilan Keputusan Konstruktif',
+        summary: 'Pilihan responsmu menunjukkan kecenderungan menyelesaikan masalah secara tenang, terstruktur, dan kolaboratif.',
+        suggestion: 'Pertahankan pola pikir ini dan coba skenario pada level lebih tinggi untuk tantangan yang lebih kompleks.',
+      };
+    }
+    return {
+      title: 'Refleksi Situasi',
+      summary: 'Beberapa skenario memiliki alternatif solusi yang lebih kolaboratif atau terukur.',
+      suggestion: 'Buka ringkasan evaluasi di bawah untuk membandingkan pertimbangan di tiap situasi.',
+    };
+  }
+
+  const timeInfo = avgSec ? ` dengan rata-rata ${avgSec} detik per soal` : '';
+  if (score >= 85 && avgMs != null && avgMs < 6000) {
+    return {
+      title: 'Cepat dan Akurat',
+      summary: `Skor ${Math.round(score)}%${timeInfo} menunjukkan pemahaman pola dan ketelitian yang sangat baik.`,
+      suggestion: 'Kamu siap melanjutkan ke level berikutnya untuk tantangan lebih tinggi.',
+    };
+  }
+  if (score >= 70) {
+    return {
+      title: 'Teliti dan Terukur',
+      summary: `Skor ${Math.round(score)}%${timeInfo} menunjukkan ketelitian yang baik saat membaca soal.`,
+      suggestion: 'Lanjutkan ke level berikutnya, atau ulangi level ini untuk melatih kecepatan dan meraih 3 bintang.',
+    };
+  }
+  if (avgMs != null && avgMs < 4000) {
+    return {
+      title: 'Perlu Lebih Tenang',
+      summary: `Rata-rata waktu jawab cukup cepat (${avgSec} detik/soal), namun akurasi masih ${Math.round(score)}%.`,
+      suggestion: 'Luangkan 1–2 detik ekstra untuk memeriksa detail pola sebelum memilih jawaban, lalu pelajari pembahasannya.',
+    };
+  }
+  return {
+    title: 'Fokus Penguatan Pola',
+    summary: `Skor saat ini ${Math.round(score)}%${timeInfo}. Beberapa pola masih memerlukan latihan tambahan.`,
+    suggestion: 'Pelajari pembahasan pada ringkasan evaluasi di bawah, lalu coba ulangi level ini.',
+  };
+}
+
 export function evaluateSessionSubmission(
   sessionId: string,
   answers: SubmitAnswer[],
@@ -796,6 +858,7 @@ export function evaluateSessionSubmission(
         ? 'Level selesai. Level berikutnya telah terbuka.'
         : 'Belum mencapai batas lulus (70%). Anda dapat mengulang kapan saja.',
       reviewItems,
+      insight: buildSessionInsight(category, scoreForDb, answers),
     };
 
     db.prepare('UPDATE test_sessions SET submitted_at = ?, result_json = ? WHERE session_id = ?')

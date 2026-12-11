@@ -55,6 +55,12 @@ export interface ReviewItem {
   explanation?: string | null;
 }
 
+export interface SessionInsight {
+  title: string;
+  summary: string;
+  suggestion: string;
+}
+
 export interface SubmitResult {
   category: TestCategory;
   level: number;
@@ -72,4 +78,5 @@ export interface SubmitResult {
   feedback: string;
   recommendedStartLevel?: number;
   reviewItems?: ReviewItem[];
+  insight?: SessionInsight;
 }
