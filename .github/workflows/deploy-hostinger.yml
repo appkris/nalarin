@@ -1,0 +1,44 @@
+name: Deploy Backend to Hostinger
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  build-test-deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install, Build & Test Backend
+        working-directory: backend
+        run: |
+          npm install
+          npm run build
+          npm test
+
+      - name: Deploy Backend via FTP to Hostinger
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ftp.hmalogistik.com
+          username: appkris@nalarin.appkris.com
+          password: ${{ secrets.FTP_PASSWORD }}
+          port: 21
+          local-dir: ./backend/
+          server-dir: ./public_html/nalarin/
+          exclude: |
+            **/.git*
+            **/.git*/**
+            **/node_modules/**
+            src/**
+            data/*.db*
+            uploads/**

@@ -1,0 +1,14 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Crisp geometric N monogram for Nalarin inside 66dp safe zone -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M34,74 L34,34 L43.5,34 L64.5,60.5 L64.5,34 L74,34 L74,74 L64.5,74 L43.5,47.5 L43.5,74 Z" />
+    <!-- Subtle geometric node dot accent -->
+    <path
+        android:fillColor="#93C5FD"
+        android:pathData="M69.25,24.5 m-4.5,0 a4.5,4.5 0 1,0 9,0 a4.5,4.5 0 1,0 -9,0" />
+</vector>

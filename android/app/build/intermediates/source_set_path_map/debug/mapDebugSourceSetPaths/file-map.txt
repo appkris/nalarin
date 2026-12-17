@@ -1,0 +1,56 @@
+com.appvkotest.app-lifecycle-runtime-ktx-release-0 C:\Users\SIM\.gradle\caches\9.4.0\transforms\03bdbca81868837e93e8d04dced8033b\transformed\lifecycle-runtime-ktx-release\res
+com.appvkotest.app-foundation-release-1 C:\Users\SIM\.gradle\caches\9.4.0\transforms\09fb3248d5220495eec2030bcd1ea91e\transformed\foundation-release\res
+com.appvkotest.app-core-splashscreen-1.0.1-2 C:\Users\SIM\.gradle\caches\9.4.0\transforms\1a3d5ed24525044776aad7a099fa41b7\transformed\core-splashscreen-1.0.1\res
+com.appvkotest.app-core-ktx-1.13.1-3 C:\Users\SIM\.gradle\caches\9.4.0\transforms\1d32c8cbe2686c0283209095a02ab4b1\transformed\core-ktx-1.13.1\res
+com.appvkotest.app-savedstate-1.2.1-4 C:\Users\SIM\.gradle\caches\9.4.0\transforms\255356e41d86f58e3326735e9dfa0241\transformed\savedstate-1.2.1\res
+com.appvkotest.app-navigation-runtime-ktx-2.8.4-5 C:\Users\SIM\.gradle\caches\9.4.0\transforms\2ab211f59c99ede342cac8f0e0864cfa\transformed\navigation-runtime-ktx-2.8.4\res
+com.appvkotest.app-activity-1.9.3-6 C:\Users\SIM\.gradle\caches\9.4.0\transforms\32d9dc89c594f580fbdb9a3453c4808d\transformed\activity-1.9.3\res
+com.appvkotest.app-material-ripple-release-7 C:\Users\SIM\.gradle\caches\9.4.0\transforms\3e1a62da0d8502d431369b1c1665ad5e\transformed\material-ripple-release\res
+com.appvkotest.app-lifecycle-viewmodel-ktx-2.8.7-8 C:\Users\SIM\.gradle\caches\9.4.0\transforms\432c198a9ff11461b8c3fe280d92ab52\transformed\lifecycle-viewmodel-ktx-2.8.7\res
+com.appvkotest.app-ui-test-manifest-1.7.5-9 C:\Users\SIM\.gradle\caches\9.4.0\transforms\44db98bee95e987d417665222095c275\transformed\ui-test-manifest-1.7.5\res
+com.appvkotest.app-navigation-runtime-2.8.4-10 C:\Users\SIM\.gradle\caches\9.4.0\transforms\4807cc95807d0622400d924dbf8630e5\transformed\navigation-runtime-2.8.4\res
+com.appvkotest.app-ui-unit-release-11 C:\Users\SIM\.gradle\caches\9.4.0\transforms\578128898dc38b5bc03a584cb0392df3\transformed\ui-unit-release\res
+com.appvkotest.app-activity-ktx-1.9.3-12 C:\Users\SIM\.gradle\caches\9.4.0\transforms\5b2aa756191c385173b8b4606ceef214\transformed\activity-ktx-1.9.3\res
+com.appvkotest.app-ui-release-13 C:\Users\SIM\.gradle\caches\9.4.0\transforms\60579996e73b311be6ad7553d278fad8\transformed\ui-release\res
+com.appvkotest.app-lifecycle-viewmodel-savedstate-2.8.7-14 C:\Users\SIM\.gradle\caches\9.4.0\transforms\64e90c3984076b8a680a604878d3cfbe\transformed\lifecycle-viewmodel-savedstate-2.8.7\res
+com.appvkotest.app-emoji2-1.3.0-15 C:\Users\SIM\.gradle\caches\9.4.0\transforms\67b5c3e2cda24aa768cfc7ea87e90101\transformed\emoji2-1.3.0\res
+com.appvkotest.app-datastore-preferences-release-16 C:\Users\SIM\.gradle\caches\9.4.0\transforms\759718148e800c698bc45e118d39c261\transformed\datastore-preferences-release\res
+com.appvkotest.app-material3-release-17 C:\Users\SIM\.gradle\caches\9.4.0\transforms\7a1736b7b52a8b0da91a1aa952c7fb5e\transformed\material3-release\res
+com.appvkotest.app-animation-release-18 C:\Users\SIM\.gradle\caches\9.4.0\transforms\84855edd2217f87677162c43348c95f2\transformed\animation-release\res
+com.appvkotest.app-ui-graphics-release-19 C:\Users\SIM\.gradle\caches\9.4.0\transforms\873946c2a50cef368a9106c5315a3d39\transformed\ui-graphics-release\res
+com.appvkotest.app-runtime-release-20 C:\Users\SIM\.gradle\caches\9.4.0\transforms\8e0a735a56720fc4cd237c1bb90cd616\transformed\runtime-release\res
+com.appvkotest.app-foundation-layout-release-21 C:\Users\SIM\.gradle\caches\9.4.0\transforms\993eb80bad604ef06832aad6e8a326e3\transformed\foundation-layout-release\res
+com.appvkotest.app-animation-core-release-22 C:\Users\SIM\.gradle\caches\9.4.0\transforms\99668ef3761cb8d84001310276a479ca\transformed\animation-core-release\res
+com.appvkotest.app-lifecycle-livedata-core-2.8.7-23 C:\Users\SIM\.gradle\caches\9.4.0\transforms\9a8fdc1ad370c37d4b1f6a4c8f5b46e0\transformed\lifecycle-livedata-core-2.8.7\res
+com.appvkotest.app-datastore-core-release-24 C:\Users\SIM\.gradle\caches\9.4.0\transforms\a096080a27cd7cf8bd261e18676affb3\transformed\datastore-core-release\res
+com.appvkotest.app-annotation-experimental-1.4.1-25 C:\Users\SIM\.gradle\caches\9.4.0\transforms\a27a86cb1da36fe477cbe2f350c20eed\transformed\annotation-experimental-1.4.1\res
+com.appvkotest.app-runtime-saveable-release-26 C:\Users\SIM\.gradle\caches\9.4.0\transforms\a9b4641b4ff7ff8a2b105bc616405159\transformed\runtime-saveable-release\res
+com.appvkotest.app-graphics-path-1.0.1-27 C:\Users\SIM\.gradle\caches\9.4.0\transforms\a9e94e735fae59908c560f1d12bd16c4\transformed\graphics-path-1.0.1\res
+com.appvkotest.app-navigation-common-2.8.4-28 C:\Users\SIM\.gradle\caches\9.4.0\transforms\ac8717a5f6d5a30d81032e458087bb2a\transformed\navigation-common-2.8.4\res
+com.appvkotest.app-lifecycle-viewmodel-compose-release-29 C:\Users\SIM\.gradle\caches\9.4.0\transforms\adf06a6c5bf34f0dcb535ab19a79acdc\transformed\lifecycle-viewmodel-compose-release\res
+com.appvkotest.app-profileinstaller-1.3.1-30 C:\Users\SIM\.gradle\caches\9.4.0\transforms\b5aa5a762924f1e58c4b37fdcbf128f3\transformed\profileinstaller-1.3.1\res
+com.appvkotest.app-savedstate-ktx-1.2.1-31 C:\Users\SIM\.gradle\caches\9.4.0\transforms\ba9a6ce4de32e8c39fc05cf2559541bc\transformed\savedstate-ktx-1.2.1\res
+com.appvkotest.app-lifecycle-process-2.8.7-32 C:\Users\SIM\.gradle\caches\9.4.0\transforms\bf216da7a2b6564183a63cb7421451f1\transformed\lifecycle-process-2.8.7\res
+com.appvkotest.app-ui-util-release-33 C:\Users\SIM\.gradle\caches\9.4.0\transforms\c00486f4579f5d5347206019c50f91d5\transformed\ui-util-release\res
+com.appvkotest.app-customview-poolingcontainer-1.0.0-34 C:\Users\SIM\.gradle\caches\9.4.0\transforms\c88da6a62147805020a91f1cacec6941\transformed\customview-poolingcontainer-1.0.0\res
+com.appvkotest.app-datastore-release-35 C:\Users\SIM\.gradle\caches\9.4.0\transforms\cb0822407b26f22d05e219757c4530e9\transformed\datastore-release\res
+com.appvkotest.app-activity-compose-1.9.3-36 C:\Users\SIM\.gradle\caches\9.4.0\transforms\cc79865ef7fb53d10193ebd342efdb14\transformed\activity-compose-1.9.3\res
+com.appvkotest.app-lifecycle-viewmodel-release-37 C:\Users\SIM\.gradle\caches\9.4.0\transforms\cdc3028fe644f1c49cf4e7f776844889\transformed\lifecycle-viewmodel-release\res
+com.appvkotest.app-startup-runtime-1.1.1-38 C:\Users\SIM\.gradle\caches\9.4.0\transforms\d5ac2b9a9fd6e423ff7a5c1fae11db5a\transformed\startup-runtime-1.1.1\res
+com.appvkotest.app-material-icons-core-release-39 C:\Users\SIM\.gradle\caches\9.4.0\transforms\d5bb9703c916d4c139021a2dd441887c\transformed\material-icons-core-release\res
+com.appvkotest.app-lifecycle-runtime-compose-release-40 C:\Users\SIM\.gradle\caches\9.4.0\transforms\d643beb36a0f7b48f4b6d49782121e70\transformed\lifecycle-runtime-compose-release\res
+com.appvkotest.app-lifecycle-runtime-release-41 C:\Users\SIM\.gradle\caches\9.4.0\transforms\d77f9ff2db62b38c0efacd800b8abc51\transformed\lifecycle-runtime-release\res
+com.appvkotest.app-ui-tooling-preview-release-42 C:\Users\SIM\.gradle\caches\9.4.0\transforms\d9325084c1f5871a98b5a4333256fde8\transformed\ui-tooling-preview-release\res
+com.appvkotest.app-ui-geometry-release-43 C:\Users\SIM\.gradle\caches\9.4.0\transforms\dbd64b3349593df20021299c22e8c8f4\transformed\ui-geometry-release\res
+com.appvkotest.app-core-runtime-2.2.0-44 C:\Users\SIM\.gradle\caches\9.4.0\transforms\dd418b09a75eea04174a018eb3864cdf\transformed\core-runtime-2.2.0\res
+com.appvkotest.app-navigation-compose-2.8.4-45 C:\Users\SIM\.gradle\caches\9.4.0\transforms\e3664546c1b188244c3efbb84238b5f5\transformed\navigation-compose-2.8.4\res
+com.appvkotest.app-navigation-common-ktx-2.8.4-46 C:\Users\SIM\.gradle\caches\9.4.0\transforms\f580df10ef9d7203b2c9fbbb555cd030\transformed\navigation-common-ktx-2.8.4\res
+com.appvkotest.app-ui-text-release-47 C:\Users\SIM\.gradle\caches\9.4.0\transforms\f659e9b5d76dbb1e359f56efd31c7e91\transformed\ui-text-release\res
+com.appvkotest.app-core-1.13.1-48 C:\Users\SIM\.gradle\caches\9.4.0\transforms\fe2d8fafb10b43da217331fd4e8be153\transformed\core-1.13.1\res
+com.appvkotest.app-pngs-49 D:\PROJECT WEB\appvkotest\android\app\build\generated\res\pngs\debug
+com.appvkotest.app-resValues-50 D:\PROJECT WEB\appvkotest\android\app\build\generated\res\resValues\debug
+com.appvkotest.app-packageDebugResources-51 D:\PROJECT WEB\appvkotest\android\app\build\intermediates\incremental\debug\packageDebugResources\merged.dir
+com.appvkotest.app-packageDebugResources-52 D:\PROJECT WEB\appvkotest\android\app\build\intermediates\incremental\debug\packageDebugResources\stripped.dir
+com.appvkotest.app-debug-53 D:\PROJECT WEB\appvkotest\android\app\build\intermediates\merged_res\debug\mergeDebugResources
+com.appvkotest.app-debug-54 D:\PROJECT WEB\appvkotest\android\app\src\debug\res
+com.appvkotest.app-main-55 D:\PROJECT WEB\appvkotest\android\app\src\main\res

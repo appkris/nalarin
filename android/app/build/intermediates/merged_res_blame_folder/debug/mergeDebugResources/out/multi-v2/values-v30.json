@@ -1,0 +1,19 @@
+{
+    "logs": [
+        {
+            "outputFile": "com.appvkotest.app-mergeDebugResources-51:/values-v30/values-v30.xml",
+            "map": [
+                {
+                    "source": "C:\\Users\\SIM\\.gradle\\caches\\9.4.0\\transforms\\7a1736b7b52a8b0da91a1aa952c7fb5e\\transformed\\material3-release\\res\\values-v30\\values-v30.xml",
+                    "from": {
+                        "startLines": "2",
+                        "startColumns": "4",
+                        "startOffsets": "55",
+                        "endColumns": "72",
+                        "endOffsets": "123"
+                    }
+                }
+            ]
+        }
+    ]
+}

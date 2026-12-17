@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.appvkotest.StageTokensTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-06T15:06:13.903Z" hostname="KRISNA" time="0.038">
+  <properties/>
+  <testcase name="all stages use unified neutral theme tokens" classname="com.appvkotest.StageTokensTest" time="0.036"/>
+  <testcase name="all 5 stages in light and dark modes meet WCAG AA 4_5 contrast" classname="com.appvkotest.StageTokensTest" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

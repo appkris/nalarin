@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.appvkotest.OnboardingJvmFlowTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-06T15:06:08.825Z" hostname="KRISNA" time="3.419">
+  <properties/>
+  <testcase name="cooldown 409 displays nextAllowedAt date in StageChangeConfirmScreen" classname="com.appvkotest.OnboardingJvmFlowTest" time="1.638"/>
+  <testcase name="resumes from last backend step and enforces min 56dp touch targets" classname="com.appvkotest.OnboardingJvmFlowTest" time="0.482"/>
+  <testcase name="under 19 triggers O3 and simulated accessibility uses double-tap gate" classname="com.appvkotest.OnboardingJvmFlowTest" time="1.299"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

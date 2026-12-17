@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.appvkotest.ApiContractDtoTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-06T15:05:29.293Z" hostname="KRISNA" time="2.231">
+  <properties/>
+  <testcase name="parses progress and auth session DTOs from 05-api-contract examples and injects Bearer header" classname="com.appvkotest.ApiContractDtoTest" time="1.863"/>
+  <testcase name="parses session, submit response, and standard 401 error envelope" classname="com.appvkotest.ApiContractDtoTest" time="0.231"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

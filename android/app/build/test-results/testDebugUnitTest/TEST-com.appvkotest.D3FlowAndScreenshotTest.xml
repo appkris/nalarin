@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.appvkotest.D3FlowAndScreenshotTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-06T15:05:32.063Z" hostname="KRISNA" time="34.09">
+  <properties/>
+  <testcase name="idempotent retry submit reuses same sessionId and Mode Santai toggles timer visibility" classname="com.appvkotest.D3FlowAndScreenshotTest" time="28.609"/>
+  <testcase name="capture D3 screenshots for Home, LevelMap, QuestionScreen, and ResultScreen" classname="com.appvkotest.D3FlowAndScreenshotTest" time="5.481"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

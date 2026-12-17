@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.appvkotest.D4ProjectiveAndTtsTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-06T15:06:06.165Z" hostname="KRISNA" time="2.616">
+  <properties/>
+  <testcase name="ProjectiveBitmapExporter exports white-background PNG capped at 1024px" classname="com.appvkotest.D4ProjectiveAndTtsTest" time="0.793"/>
+  <testcase name="TTS auto-speak is enabled ONLY for SD grades 1 and 2" classname="com.appvkotest.D4ProjectiveAndTtsTest" time="0.24"/>
+  <testcase name="ProjectiveCanvas accessibility, 56dp controls, fontScale 2_0, and 5-stage Home screenshots" classname="com.appvkotest.D4ProjectiveAndTtsTest" time="1.581"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

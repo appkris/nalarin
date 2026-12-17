@@ -1,0 +1,42 @@
+[
+    {
+        "merged": "C:\\Users\\SIM\\.gradle\\daemon\\9.4.0\\com.appvkotest.app-debug-53:\\mipmap-anydpi-v26_ic_launcher.xml.flat",
+        "source": "C:\\Users\\SIM\\.gradle\\daemon\\9.4.0\\com.appvkotest.app-main-55:\\mipmap-anydpi-v26\\ic_launcher.xml"
+    },
+    {
+        "merged": "C:\\Users\\SIM\\.gradle\\daemon\\9.4.0\\com.appvkotest.app-debug-53:\\drawable_ic_launcher_foreground.xml.flat",
+        "source": "C:\\Users\\SIM\\.gradle\\daemon\\9.4.0\\com.appvkotest.app-main-55:\\drawable\\ic_launcher_foreground.xml"
+    },
+    {
+        "merged": "C:\\Users\\SIM\\.gradle\\daemon\\9.4.0\\com.appvkotest.app-debug-53:\\font_space_grotesk.ttf.flat",
+        "source": "C:\\Users\\SIM\\.gradle\\daemon\\9.4.0\\com.appvkotest.app-main-55:\\font\\space_grotesk.ttf"
+    },
+    {
+        "merged": "C:\\Users\\SIM\\.gradle\\daemon\\9.4.0\\com.appvkotest.app-debug-53:\\xml_network_security_config.xml.flat",
+        "source": "C:\\Users\\SIM\\.gradle\\daemon\\9.4.0\\com.appvkotest.app-debug-54:\\xml\\network_security_config.xml"
+    },
+    {
+        "merged": "C:\\Users\\SIM\\.gradle\\daemon\\9.4.0\\com.appvkotest.app-debug-53:\\drawable_ic_launcher_background.xml.flat",
+        "source": "C:\\Users\\SIM\\.gradle\\daemon\\9.4.0\\com.appvkotest.app-main-55:\\drawable\\ic_launcher_background.xml"
+    },
+    {
+        "merged": "C:\\Users\\SIM\\.gradle\\daemon\\9.4.0\\com.appvkotest.app-debug-53:\\mipmap-anydpi-v26_ic_launcher_round.xml.flat",
+        "source": "C:\\Users\\SIM\\.gradle\\daemon\\9.4.0\\com.appvkotest.app-main-55:\\mipmap-anydpi-v26\\ic_launcher_round.xml"
+    },
+    {
+        "merged": "com.appvkotest.app-debug-53:/drawable_ic_launcher_background.xml.flat",
+        "source": "com.appvkotest.app-main-55:/drawable/ic_launcher_background.xml"
+    },
+    {
+        "merged": "C:\\Users\\SIM\\.gradle\\daemon\\9.4.0\\com.appvkotest.app-debug-53:\\font_ibm_plex_sans.ttf.flat",
+        "source": "C:\\Users\\SIM\\.gradle\\daemon\\9.4.0\\com.appvkotest.app-main-55:\\font\\ibm_plex_sans.ttf"
+    },
+    {
+        "merged": "com.appvkotest.app-debug-53:/drawable_ic_launcher_foreground.xml.flat",
+        "source": "com.appvkotest.app-main-55:/drawable/ic_launcher_foreground.xml"
+    },
+    {
+        "merged": "C:\\Users\\SIM\\.gradle\\daemon\\9.4.0\\com.appvkotest.app-debug-53:\\font_nunito.ttf.flat",
+        "source": "C:\\Users\\SIM\\.gradle\\daemon\\9.4.0\\com.appvkotest.app-main-55:\\font\\nunito.ttf"
+    }
+]

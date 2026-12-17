@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.appvkotest.OnboardingViewModelTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-06T15:06:12.250Z" hostname="KRISNA" time="0.069">
+  <properties/>
+  <testcase name="under 19 triggers O3 CONSENT while 19+ goes to O4 STAGE and resumes from backend step" classname="com.appvkotest.OnboardingViewModelTest" time="0.05"/>
+  <testcase name="stage suggestion boundaries 12-13, 15-16, 18-19, 23-24" classname="com.appvkotest.OnboardingViewModelTest" time="0.001"/>
+  <testcase name="cooldown 409 STAGE_CHANGE_COOLDOWN maps nextAllowedAt into error message" classname="com.appvkotest.OnboardingViewModelTest" time="0.014"/>
+  <testcase name="age 5 and 101 are rejected" classname="com.appvkotest.OnboardingViewModelTest" time="0.003"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
