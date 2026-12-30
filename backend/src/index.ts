@@ -883,9 +883,9 @@ app.get('/api/v1/admin/curriculum/preview', requireAdmin, (req, res) => {
   }
 });
 
-if (require.main === module) {
-  const port = Number(process.env.PORT || 3000);
+if (require.main === module || Boolean(process.env.PORT)) {
+  const port = process.env.PORT || 3000;
   app.listen(port, () => {
-    console.log(`appvkotest-backend running on http://localhost:${port}`);
+    console.log(`appvkotest-backend running on port ${port}`);
   });
 }
