@@ -1,0 +1,2209 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nalarin Console — Admin Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-canvas: #F3F5F8;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #F8FAFC;
+      --bg-sidebar: #0B1120;
+      --bg-sidebar-hover: #172033;
+      --bg-sidebar-active: #1E3A8A;
+      --ink-primary: #0F172A;
+      --ink-secondary: #475569;
+      --ink-muted: #64748B;
+      --ink-sidebar: #CBD5E1;
+      --ink-sidebar-active: #FFFFFF;
+      --line: #E2E8F0;
+      --line-strong: #CBD5E1;
+      --brand: #1D4ED8;
+      --brand-hover: #1E40AF;
+      --brand-soft: #EFF6FF;
+      --brand-ink: #1E3A8A;
+      --ok: #0F766E;
+      --ok-soft: #CCFBF1;
+      --warn: #B45309;
+      --warn-soft: #FEF3C7;
+      --danger: #B91C1C;
+      --danger-soft: #FEE2E2;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-lg: 0 16px 40px rgba(15, 23, 42, 0.16);
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --font-display: 'Plus Jakarta Sans', system-ui, sans-serif;
+      --font-sans: 'IBM Plex Sans', system-ui, sans-serif;
+      --font-mono: 'IBM Plex Mono', monospace;
+    }
+
+    html[data-theme="dark"] {
+      --bg-canvas: #090D16;
+      --bg-surface: #111827;
+      --bg-subtle: #182234;
+      --bg-sidebar: #060911;
+      --bg-sidebar-hover: #111827;
+      --bg-sidebar-active: #1D4ED8;
+      --ink-primary: #F1F5F9;
+      --ink-secondary: #CBD5E1;
+      --ink-muted: #94A3B8;
+      --line: #1E293B;
+      --line-strong: #334155;
+      --brand: #3B82F6;
+      --brand-hover: #2563EB;
+      --brand-soft: #172554;
+      --brand-ink: #93C5FD;
+      --ok: #2DD4BF;
+      --ok-soft: #134E4A;
+      --warn: #FBBF24;
+      --warn-soft: #451A03;
+      --danger: #F87171;
+      --danger-soft: #450A0A;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background: var(--bg-canvas);
+      color: var(--ink-primary);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3 {
+      font-family: var(--font-display);
+      margin: 0;
+      letter-spacing: -0.015em;
+    }
+
+    code, .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+    .hidden { display: none !important; }
+
+    button, input, select {
+      font-family: inherit;
+      font-size: 13px;
+    }
+
+    button:focus-visible, input:focus-visible, select:focus-visible {
+      outline: 2px solid var(--brand);
+      outline-offset: 2px;
+    }
+
+    /* Buttons & Controls */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 8px 13px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--line-strong);
+      background: var(--bg-surface);
+      color: var(--ink-primary);
+      font-weight: 600;
+      cursor: pointer;
+      transition: background .15s, border-color .15s, color .15s;
+      white-space: nowrap;
+    }
+    .btn:hover { background: var(--bg-subtle); }
+    .btn.primary {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: #FFFFFF;
+    }
+    .btn.primary:hover { background: var(--brand-hover); }
+    .btn.danger {
+      background: var(--danger-soft);
+      border-color: transparent;
+      color: var(--danger);
+    }
+    .btn.danger:hover { filter: brightness(0.95); }
+    .btn.sm { padding: 5px 9px; font-size: 12px; }
+
+    .input, .select {
+      padding: 8px 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--line-strong);
+      background: var(--bg-surface);
+      color: var(--ink-primary);
+      min-height: 36px;
+    }
+
+    /* Login Screen */
+    .login-shell {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background:
+        radial-gradient(circle at 15% 20%, rgba(29, 78, 216, 0.08), transparent 45%),
+        radial-gradient(circle at 85% 80%, rgba(15, 118, 110, 0.08), transparent 40%),
+        var(--bg-canvas);
+    }
+    .login-card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--bg-surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      box-shadow: var(--shadow-lg);
+    }
+    .brand-mark {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: var(--brand);
+      color: #FFF;
+      display: grid;
+      place-items: center;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 16px;
+    }
+    .login-card h1 { font-size: 20px; margin-bottom: 6px; }
+    .login-card p { color: var(--ink-muted); margin: 0 0 18px; font-size: 13px; }
+    .field-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      margin-bottom: 6px;
+    }
+
+    /* App Layout */
+    .console-shell {
+      display: grid;
+      grid-template-columns: 248px minmax(0, 1fr);
+      min-height: 100vh;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      background: var(--bg-sidebar);
+      color: var(--ink-sidebar);
+      display: flex;
+      flex-direction: column;
+      border-right: 1px solid rgba(255, 255, 255, 0.06);
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      z-index: 30;
+    }
+    .sidebar-head {
+      padding: 18px 18px 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .sidebar-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #FFF;
+    }
+    .sidebar-brand strong {
+      font-family: var(--font-display);
+      font-size: 15px;
+      display: block;
+      line-height: 1.2;
+    }
+    .sidebar-brand span {
+      font-size: 11px;
+      color: #94A3B8;
+      font-family: var(--font-mono);
+    }
+
+    .nav-group { padding: 14px 12px 4px; }
+    .nav-group-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #64748B;
+      padding: 0 10px 6px;
+    }
+    .nav-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 10px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      color: var(--ink-sidebar);
+      font-weight: 500;
+      font-size: 13px;
+      cursor: pointer;
+      text-align: left;
+      margin-bottom: 2px;
+      transition: background .14s, color .14s;
+    }
+    .nav-btn:hover {
+      background: var(--bg-sidebar-hover);
+      color: #FFF;
+    }
+    .nav-btn.active {
+      background: var(--bg-sidebar-active);
+      color: var(--ink-sidebar-active);
+      font-weight: 600;
+    }
+    .nav-btn-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .nav-btn svg {
+      width: 17px;
+      height: 17px;
+      flex-shrink: 0;
+      opacity: 0.88;
+    }
+    .nav-badge {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      color: #E2E8F0;
+    }
+
+    .sidebar-foot {
+      margin-top: auto;
+      padding: 14px 16px;
+      border-top: 1px solid rgba(255, 255, 255, 0.07);
+      font-size: 12px;
+      color: #94A3B8;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .uupdp-note {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 8px;
+      padding: 9px 10px;
+      font-size: 11px;
+      line-height: 1.4;
+      color: #94A3B8;
+    }
+
+    /* Main Workspace */
+    .workspace {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--line);
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .mobile-menu-btn { display: none; }
+    .breadcrumb {
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+    .page-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #10B981;
+      display: inline-block;
+    }
+    .sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--line);
+      font-size: 12px;
+      color: var(--ink-secondary);
+    }
+
+    .content {
+      padding: 22px 24px 40px;
+      max-width: 1360px;
+      width: 100%;
+    }
+
+    /* Alerts */
+    .alert-err {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border: 1px solid rgba(185, 28, 28, 0.25);
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      margin-bottom: 16px;
+    }
+
+    /* Cards & Grids */
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .kpi-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      box-shadow: var(--shadow-sm);
+    }
+    .kpi-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+    .kpi-value {
+      font-family: var(--font-display);
+      font-size: 26px;
+      font-weight: 700;
+      margin: 6px 0 4px;
+      font-variant-numeric: tabular-nums;
+    }
+    .kpi-foot {
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+    .grid-equal {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 16px;
+      overflow: hidden;
+    }
+    .card-head {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .card-title { font-size: 14px; font-weight: 700; }
+    .card-sub { font-size: 12px; color: var(--ink-muted); margin-top: 2px; }
+    .card-body { padding: 16px 18px; }
+
+    /* Signature Element: Stage Cohort Matrix & Funnel Bars */
+    .cohort-strip {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .cohort-cell {
+      background: var(--bg-subtle);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 12px;
+      position: relative;
+    }
+    .cohort-stage {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--brand-ink);
+      background: var(--brand-soft);
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 4px;
+      margin-bottom: 8px;
+    }
+    .cohort-count {
+      font-family: var(--font-display);
+      font-size: 22px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    .cohort-pct {
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+    .bar-track {
+      height: 7px;
+      border-radius: 999px;
+      background: var(--line);
+      overflow: hidden;
+      margin-top: 8px;
+    }
+    .bar-fill {
+      height: 100%;
+      background: var(--brand);
+      border-radius: 999px;
+      transition: width .3s ease;
+    }
+
+    /* Daily Activity Spark Bars */
+    .daily-chart {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 10px;
+      align-items: end;
+      height: 136px;
+      padding-top: 16px;
+    }
+    .day-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      height: 100%;
+      justify-content: flex-end;
+    }
+    .day-bar-wrap {
+      width: 100%;
+      max-width: 36px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      height: 92px;
+      display: flex;
+      align-items: flex-end;
+      overflow: hidden;
+    }
+    .day-bar {
+      width: 100%;
+      background: var(--brand);
+      min-height: 4px;
+      border-radius: 4px 4px 0 0;
+    }
+    .day-val { font-family: var(--font-mono); font-size: 11px; font-weight: 600; }
+    .day-lbl { font-size: 11px; color: var(--ink-muted); }
+
+    /* Filter Toolbar */
+    .toolbar {
+      padding: 12px 18px;
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .toolbar .input { flex: 1; min-width: 200px; }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    th, td {
+      text-align: left;
+      padding: 11px 16px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: middle;
+    }
+    th {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-muted);
+      font-weight: 600;
+      background: var(--bg-subtle);
+      white-space: nowrap;
+    }
+    tbody tr:hover { background: var(--bg-subtle); }
+    tbody tr:last-child td { border-bottom: none; }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      background: var(--bg-subtle);
+      border: 1px solid var(--line);
+      color: var(--ink-secondary);
+      white-space: nowrap;
+    }
+    .badge.ok { background: var(--ok-soft); color: var(--ok); border-color: transparent; }
+    .badge.warn { background: var(--warn-soft); color: var(--warn); border-color: transparent; }
+    .badge.danger { background: var(--danger-soft); color: var(--danger); border-color: transparent; }
+    .badge.brand { background: var(--brand-soft); color: var(--brand-ink); border-color: transparent; }
+
+    /* Question Inspector Cards */
+    .q-card {
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      margin-bottom: 12px;
+      background: var(--bg-surface);
+    }
+    .q-meta {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin-bottom: 8px;
+    }
+    .q-prompt { font-weight: 600; font-size: 15px; margin-bottom: 12px; }
+    .q-opts {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .q-opt {
+      padding: 8px 11px;
+      border-radius: 6px;
+      border: 1px solid var(--line);
+      font-size: 13px;
+      background: var(--bg-subtle);
+    }
+    .q-opt.correct {
+      background: var(--ok-soft);
+      color: var(--ok);
+      border-color: var(--ok);
+      font-weight: 600;
+    }
+    .q-exp {
+      font-size: 12px;
+      color: var(--ink-secondary);
+      background: var(--bg-subtle);
+      padding: 9px 12px;
+      border-radius: 6px;
+      border-left: 3px solid var(--brand);
+    }
+
+    /* Drawings Gallery */
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 14px;
+    }
+    .draw-item {
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      background: var(--bg-surface);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .draw-thumb {
+      width: 100%;
+      height: 170px;
+      background: #FFFFFF;
+      display: grid;
+      place-items: center;
+      border-bottom: 1px solid var(--line);
+      cursor: zoom-in;
+      overflow: hidden;
+    }
+    .draw-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+    .draw-body {
+      padding: 10px 12px;
+      font-size: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .draw-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    /* Slide-over Drawer */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.48);
+      z-index: 50;
+      display: flex;
+      justify-content: flex-end;
+    }
+    .drawer {
+      width: 100%;
+      max-width: 560px;
+      background: var(--bg-surface);
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-lg);
+      border-left: 1px solid var(--line);
+    }
+    .drawer-head {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .drawer-body {
+      padding: 18px 20px;
+      overflow-y: auto;
+      flex: 1;
+    }
+    .kv-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .kv-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+    .kv-box span { display: block; font-size: 11px; color: var(--ink-muted); }
+    .kv-box strong { font-size: 13px; word-break: break-all; }
+
+    .empty-box {
+      padding: 32px 18px;
+      text-align: center;
+      color: var(--ink-muted);
+      font-size: 13px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #0F172A;
+      color: #FFF;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: var(--shadow-lg);
+      z-index: 80;
+    }
+
+    @media (max-width: 960px) {
+      .console-shell { grid-template-columns: 1fr; }
+      .sidebar {
+        position: fixed;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        width: 260px;
+        transform: translateX(-100%);
+        transition: transform .2s ease;
+      }
+      .sidebar.open { transform: translateX(0); }
+      .mobile-menu-btn { display: inline-flex; }
+      .grid-2, .grid-equal { grid-template-columns: 1fr; }
+      .cohort-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+  </style>
+</head>
+<body>
+  <!-- LOGIN VIEW -->
+  <div id="loginView" class="login-shell">
+    <div class="login-card">
+      <div class="brand-mark">
+        <div class="brand-icon">N</div>
+        <div>
+          <strong style="font-family:var(--font-display);font-size:15px;display:block;">Nalarin Console</strong>
+          <span class="mono" style="font-size:11px;color:var(--ink-muted);">AppVkoTest Operations</span>
+        </div>
+      </div>
+      <h1>Masuk ke Panel Admin</h1>
+      <p>Gunakan kunci otorisasi server (<code>ADMIN_KEY</code>) untuk mengelola pengguna, bank soal, dan kepatuhan data.</p>
+      <div id="loginErr" class="alert-err hidden" role="alert"></div>
+      <form id="loginForm">
+        <label class="field-label" for="adminKeyInput">Kunci Admin (X-Admin-Key)</label>
+        <input id="adminKeyInput" class="input" type="password" style="width:100%;margin-bottom:14px;" placeholder="Default lokal: dev-admin-key" autocomplete="current-password" />
+        <button type="submit" class="btn primary" style="width:100%;padding:10px;">Buka Dashboard</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MAIN CONSOLE VIEW -->
+  <div id="consoleView" class="console-shell hidden">
+    <aside id="sidebar" class="sidebar" aria-label="Menu Admin">
+      <div class="sidebar-head">
+        <div class="sidebar-brand">
+          <div class="brand-icon">N</div>
+          <div>
+            <strong>Nalarin Console</strong>
+            <span>v1.2 · Admin</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-group-label">Analitik & Utama</div>
+        <button class="nav-btn active" data-section="overview">
+          <span class="nav-btn-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+            Ringkasan Eksekutif
+          </span>
+        </button>
+        <button class="nav-btn" data-section="users">
+          <span class="nav-btn-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            Pengguna & Privasi
+          </span>
+          <span class="nav-badge" id="navUsersCount">0</span>
+        </button>
+        <button class="nav-btn" data-section="sessions">
+          <span class="nav-btn-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            Sesi & Evaluasi Tes
+          </span>
+          <span class="nav-badge" id="navSessionsCount">0</span>
+        </button>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-group-label">Konten & Kurikulum</div>
+        <button class="nav-btn" data-section="curriculum">
+          <span class="nav-btn-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+            5 Tier & Adaptive D1–D4
+          </span>
+          <span class="nav-badge">55 Lv</span>
+        </button>
+        <button class="nav-btn" data-section="questions">
+          <span class="nav-btn-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+            Bank Soal & Generator
+          </span>
+        </button>
+        <button class="nav-btn" data-section="drawings">
+          <span class="nav-btn-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+            Galeri Proyektif
+          </span>
+          <span class="nav-badge" id="navDrawingsCount">0</span>
+        </button>
+        <button class="nav-btn" data-section="gamification">
+          <span class="nav-btn-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            Gamifikasi & EXP
+          </span>
+        </button>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-group-label">Infrastruktur</div>
+        <button class="nav-btn" data-section="system">
+          <span class="nav-btn-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></svg>
+            Sistem & Konfigurasi
+          </span>
+        </button>
+      </div>
+
+      <div class="sidebar-foot">
+        <div class="uupdp-note">
+          <strong style="color:#E2E8F0;display:block;margin-bottom:2px;">Kepatuhan UU PDP</strong>
+          Media latihan non-diagnostik. Data anak dilindungi persetujuan wali & hak hapus penuh.
+        </div>
+        <a href="/" target="_blank" style="color:#93C5FD;text-decoration:none;font-size:12px;">↗ Buka Aplikasi Latihan</a>
+      </div>
+    </aside>
+
+    <div class="workspace">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="btnMobileMenu" class="btn sm mobile-menu-btn" aria-label="Buka navigasi">☰ Menu</button>
+          <div>
+            <div class="breadcrumb" id="pageBreadcrumb">Analitik & Utama</div>
+            <h1 class="page-title" id="pageTitle">Ringkasan Eksekutif</h1>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <div class="sync-pill">
+            <span class="status-dot"></span>
+            <span id="lastUpdated">Memuat...</span>
+          </div>
+          <button id="btnTheme" class="btn" title="Ubah tema terang/gelap">🌙 Tema</button>
+          <button id="btnRefresh" class="btn">↻ Muat Ulang</button>
+          <button id="btnLogout" class="btn danger">Keluar</button>
+        </div>
+      </header>
+
+      <main class="content">
+        <div id="dashErr" class="alert-err hidden" role="alert"></div>
+
+        <!-- 1. OVERVIEW -->
+        <section id="sec-overview">
+          <div class="kpi-row" id="kpiRow"></div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <div class="card-title">Matriks Kohort Jenjang (Stage Distribution)</div>
+                <div class="card-sub">Sebaran peserta aktif dari jenjang Sekolah Dasar hingga Profesional</div>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="cohort-strip" id="cohortStrip"></div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card" style="margin-bottom:0;">
+              <div class="card-head">
+                <div>
+                  <div class="card-title">Performa & Tingkat Kelulusan Kategori</div>
+                  <div class="card-sub">Ambang kelulusan standar 70% untuk tes objektif</div>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table id="catPerfTable">
+                  <thead>
+                    <tr><th>Kategori</th><th>Total Sesi</th><th>Rata-rata Skor</th><th>Tingkat Lulus</th></tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="card" style="margin-bottom:0;">
+              <div class="card-head">
+                <div>
+                  <div class="card-title">Volume Sesi 7 Hari Terakhir</div>
+                  <div class="card-sub">Jumlah sesi level selesai per hari (UTC)</div>
+                </div>
+              </div>
+              <div class="card-body">
+                <div class="daily-chart" id="dailyChart"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid-2" style="margin-top:16px;">
+            <div class="card" style="margin-bottom:0;">
+              <div class="card-head">
+                <div>
+                  <div class="card-title">Sesi Latihan Terbaru</div>
+                  <div class="card-sub">Klik baris sesi untuk menginspeksi jawaban</div>
+                </div>
+                <button class="btn sm" onclick="switchSection('sessions')">Lihat Semua →</button>
+              </div>
+              <div class="table-wrap">
+                <table id="recentOverviewTable">
+                  <thead>
+                    <tr><th>Pengguna</th><th>Jenjang</th><th>Kategori</th><th>Skor</th><th>Status</th><th>Aksi</th></tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="card" style="margin-bottom:0;">
+              <div class="card-head">
+                <div>
+                  <div class="card-title">Funnel Penyelesaian Onboarding</div>
+                  <div class="card-sub">Posisi langkah terakhir akun pengguna</div>
+                </div>
+              </div>
+              <div class="card-body" id="funnelBox"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. USERS & PRIVACY -->
+        <section id="sec-users" class="hidden">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <div class="card-title">Direktori Pengguna & Persetujuan Wali (UU PDP)</div>
+                <div class="card-sub">Kelola profil peserta, audit status persetujuan orang tua, dan eksekusi penghapusan data</div>
+              </div>
+              <button id="btnExportUsers" class="btn">⬇ Ekspor CSV</button>
+            </div>
+            <div class="toolbar">
+              <input id="usrSearch" class="input" type="search" placeholder="Cari nama panggilan atau UUID pengguna..." />
+              <select id="usrStage" class="select">
+                <option value="">Semua Jenjang</option>
+                <option value="SD">SD</option>
+                <option value="SMP">SMP</option>
+                <option value="SMA">SMA</option>
+                <option value="KULIAH">KULIAH</option>
+                <option value="KERJA">KERJA</option>
+              </select>
+              <select id="usrOnboarding" class="select">
+                <option value="">Semua Onboarding</option>
+                <option value="DONE">Selesai (DONE)</option>
+                <option value="INCOMPLETE">Belum Selesai</option>
+              </select>
+              <select id="usrConsent" class="select">
+                <option value="">Semua Consent</option>
+                <option value="GRANTED">Disetujui Wali (GRANTED)</option>
+                <option value="PENDING">Menunggu (PENDING)</option>
+                <option value="NOT_REQUIRED">Dewasa (NOT_REQUIRED)</option>
+              </select>
+              <button id="btnFilterUsers" class="btn primary">Terapkan</button>
+            </div>
+            <div class="table-wrap">
+              <table id="usersTable">
+                <thead>
+                  <tr>
+                    <th>Pengguna</th>
+                    <th>Jenjang / Kls</th>
+                    <th>Consent Wali</th>
+                    <th>Onboarding</th>
+                    <th>Level & Tier</th>
+                    <th>Streak</th>
+                    <th>Aksi</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. SESSIONS & EVALUATIONS -->
+        <section id="sec-sessions" class="hidden">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <div class="card-title">Log Sesi Tes & Evaluasi Jawaban</div>
+                <div class="card-sub">Audit riwayat pengerjaan soal, durasi respons, dan rincian pembahasan per butir soal</div>
+              </div>
+              <button id="btnExportSessions" class="btn">⬇ Ekspor CSV</button>
+            </div>
+            <div class="toolbar">
+              <input id="sesSearch" class="input" type="search" placeholder="Cari nama pengguna atau ID sesi..." />
+              <select id="sesPurpose" class="select">
+                <option value="LEVEL">Sesi Latihan Level</option>
+                <option value="PLACEMENT">Tes Penempatan (Placement)</option>
+              </select>
+              <select id="sesStage" class="select">
+                <option value="">Semua Jenjang</option>
+                <option value="SD">SD</option>
+                <option value="SMP">SMP</option>
+                <option value="SMA">SMA</option>
+                <option value="KULIAH">KULIAH</option>
+                <option value="KERJA">KERJA</option>
+              </select>
+              <select id="sesCategory" class="select">
+                <option value="">Semua Kategori</option>
+                <option value="COGNITIVE">COGNITIVE</option>
+                <option value="ACCURACY">ACCURACY</option>
+                <option value="PROJECTIVE">PROJECTIVE</option>
+                <option value="SITUATIONAL">SITUATIONAL</option>
+              </select>
+              <select id="sesPassed" class="select">
+                <option value="">Semua Hasil</option>
+                <option value="true">Lulus</option>
+                <option value="false">Belum Lulus</option>
+              </select>
+              <button id="btnFilterSessions" class="btn primary">Filter</button>
+            </div>
+            <div class="table-wrap">
+              <table id="sessionsTable">
+                <thead>
+                  <tr>
+                    <th>Waktu Selesai</th>
+                    <th>Pengguna</th>
+                    <th>Jenjang</th>
+                    <th>Kategori & Level</th>
+                    <th>Skor</th>
+                    <th>Durasi</th>
+                    <th>EXP</th>
+                    <th>Aksi</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3B. PHASE 1: 5 TIER, 55 LEVEL & ADAPTIVE ENGINE D1-D4 -->
+        <section id="sec-curriculum" class="hidden">
+          <div class="grid-2">
+            <div class="card" style="margin-bottom:0;">
+              <div class="card-head">
+                <div>
+                  <div class="card-title">Konfigurasi Rule-Based Adaptive Engine (D1–D4)</div>
+                  <div class="card-sub">Threshold evaluasi akurasi, minimum sampel, dan hysteresis cooldown (ber-versi)</div>
+                </div>
+              </div>
+              <div class="card-body">
+                <form id="adaptiveConfigForm" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;">
+                  <div>
+                    <label class="field-label" for="acVersion">Versi Konfigurasi</label>
+                    <input id="acVersion" class="input" style="width:100%;" type="text" required />
+                  </div>
+                  <div>
+                    <label class="field-label" for="acMinValid">Minimum Jawaban Valid</label>
+                    <input id="acMinValid" class="input" style="width:100%;" type="number" min="1" max="100" required />
+                  </div>
+                  <div>
+                    <label class="field-label" for="acPromote">Threshold Naik Difficulty (%)</label>
+                    <input id="acPromote" class="input" style="width:100%;" type="number" min="50" max="100" required />
+                  </div>
+                  <div>
+                    <label class="field-label" for="acRemedial">Threshold Remedial / Turun (%)</label>
+                    <input id="acRemedial" class="input" style="width:100%;" type="number" min="10" max="95" required />
+                  </div>
+                  <div>
+                    <label class="field-label" for="acWindow">Ukuran Window Sampel</label>
+                    <input id="acWindow" class="input" style="width:100%;" type="number" min="1" max="100" required />
+                  </div>
+                  <div>
+                    <label class="field-label" for="acCooldown">Cooldown Jawaban Pasca-Ubah</label>
+                    <input id="acCooldown" class="input" style="width:100%;" type="number" min="0" max="50" required />
+                  </div>
+                  <div style="grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;padding-top:6px;">
+                    <span class="mono" style="font-size:11px;color:var(--ink-muted);">Max perubahan dikunci: 1 tingkat / evaluasi (D1↔D2↔D3↔D4)</span>
+                    <button type="submit" class="btn primary">Simpan & Aktifkan Versi</button>
+                  </div>
+                </form>
+              </div>
+            </div>
+
+            <div class="card" style="margin-bottom:0;">
+              <div class="card-head">
+                <div>
+                  <div class="card-title">7 Kategori Kognitif Utama vs Eksperimental</div>
+                  <div class="card-sub">PROJECTIVE dikecualikan dari jalur utama 55 Level & Adaptive Engine</div>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table id="p1CategoriesTable">
+                  <thead><tr><th>Kode</th><th>Nama Kategori</th><th>Jalur</th></tr></thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" style="margin-top:16px;">
+            <div class="card-head">
+              <div>
+                <div class="card-title">Struktur 5 Tier & 55 Level Berurutan</div>
+                <div class="card-sub">Setiap pengguna mulai dari Level 1. Kelulusan level terpisah dari XP dan Adaptive Difficulty.</div>
+              </div>
+              <select id="p1TierFilter" class="select">
+                <option value="">Semua 5 Tier (55 Level)</option>
+                <option value="1">Tier 1 · Foundation (Lv 1–10)</option>
+                <option value="2">Tier 2 · Exploration (Lv 11–20)</option>
+                <option value="3">Tier 3 · Analytical (Lv 21–30)</option>
+                <option value="4">Tier 4 · Strategic (Lv 31–42)</option>
+                <option value="5">Tier 5 · Professional (Lv 43–55)</option>
+              </select>
+            </div>
+            <div class="table-wrap" style="max-height:380px;overflow-y:auto;">
+              <table id="p1LevelsTable">
+                <thead>
+                  <tr><th>Level</th><th>Tier</th><th>Judul</th><th>Soal</th><th>Distribusi Kategori</th><th>Rentang Diff</th><th>Syarat Lulus</th></tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <div class="card-title">Audit Log Evaluasi Adaptive Engine Terbaru</div>
+                <div class="card-sub">Jejak keputusan D1–D4 yang dapat diaudit dan direproduksi</div>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table id="p1AdaptiveLogsTable">
+                <thead>
+                  <tr><th>Waktu</th><th>User</th><th>Kategori</th><th>Transisi</th><th>Akurasi Window</th><th>Decision Code</th><th>Versi</th></tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. QUESTION BANK & GENERATOR -->
+        <section id="sec-questions" class="hidden">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <div class="card-title">Inspektor Generator & Bank Soal Prosedural</div>
+                <div class="card-sub">Simulasikan paket soal deterministik berdasarkan jenjang, kategori, level (0–10), dan seed</div>
+              </div>
+            </div>
+            <div class="toolbar">
+              <select id="qStage" class="select">
+                <option value="SD">Jenjang SD</option>
+                <option value="SMP">Jenjang SMP</option>
+                <option value="SMA">Jenjang SMA</option>
+                <option value="KULIAH">Jenjang KULIAH</option>
+                <option value="KERJA">Jenjang KERJA</option>
+              </select>
+              <select id="qCategory" class="select">
+                <option value="COGNITIVE">Kognitif (COGNITIVE)</option>
+                <option value="ACCURACY">Ketelitian (ACCURACY)</option>
+                <option value="SITUATIONAL">Situasi (SITUATIONAL)</option>
+                <option value="PROJECTIVE">Gambar Proyektif (PROJECTIVE)</option>
+              </select>
+              <select id="qLevel" class="select">
+                <option value="0">Level 0</option><option value="1">Level 1</option><option value="2">Level 2</option>
+                <option value="3">Level 3</option><option value="4">Level 4</option><option value="5">Level 5</option>
+                <option value="6">Level 6</option><option value="7">Level 7</option><option value="8">Level 8</option>
+                <option value="9">Level 9</option><option value="10">Level 10</option>
+              </select>
+              <select id="qCount" class="select">
+                <option value="3">3 Soal</option>
+                <option value="5" selected>5 Soal</option>
+                <option value="8">8 Soal</option>
+              </select>
+              <input id="qSeed" class="input" type="text" placeholder="Seed deterministik (opsional)" />
+              <button id="btnGenerateQuestions" class="btn primary">⚡ Generate Paket</button>
+            </div>
+            <div class="card-body">
+              <div id="qMetaBanner" class="mono" style="font-size:12px;color:var(--ink-muted);margin-bottom:12px;"></div>
+              <div id="questionsOutput"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. PROJECTIVE DRAWINGS -->
+        <section id="sec-drawings" class="hidden">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <div class="card-title">Galeri & Moderasi Gambar Proyektif</div>
+                <div class="card-sub">Karya kanvas latihan ekspresi visual (tidak dinilai benar/salah secara otomatis)</div>
+              </div>
+            </div>
+            <div class="card-body">
+              <div id="drawingsGallery" class="gallery-grid"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6. GAMIFICATION & EXP -->
+        <section id="sec-gamification" class="hidden">
+          <div class="grid-equal">
+            <div class="card" style="margin-bottom:0;">
+              <div class="card-head">
+                <div>
+                  <div class="card-title">Distribusi Sumber EXP</div>
+                  <div class="card-sub">Akumulasi poin dari buku besar (<code>exp_events</code>)</div>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table id="expSourceTable">
+                  <thead><tr><th>Sumber Event</th><th>Jumlah Transaksi</th><th>Total EXP</th></tr></thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="card" style="margin-bottom:0;">
+              <div class="card-head">
+                <div>
+                  <div class="card-title">Parameter Ekonomi EXP Aktif</div>
+                  <div class="card-sub">Aturan perhitungan reward & batas harian anti-grinding</div>
+                </div>
+              </div>
+              <div class="card-body" id="expConfigBox"></div>
+            </div>
+          </div>
+
+          <div class="grid-2" style="margin-top:16px;">
+            <div class="card" style="margin-bottom:0;">
+              <div class="card-head">
+                <div>
+                  <div class="card-title">Papan Peringkat EXP Tertinggi</div>
+                  <div class="card-sub">10 peserta dengan progres tertinggi</div>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table id="leaderboardTable">
+                  <thead><tr><th>#</th><th>Pengguna</th><th>Jenjang</th><th>Level & Tier</th><th>Total EXP</th><th>Streak</th></tr></thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="card" style="margin-bottom:0;">
+              <div class="card-head">
+                <div>
+                  <div class="card-title">Mutasi Ledger EXP Terbaru</div>
+                  <div class="card-sub">40 pencatatan EXP terakhir</div>
+                </div>
+              </div>
+              <div class="table-wrap" style="max-height:380px;overflow-y:auto;">
+                <table id="expLedgerTable">
+                  <thead><tr><th>Pengguna</th><th>Sumber</th><th>EXP</th><th>Waktu</th></tr></thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 7. SYSTEM & CONFIG -->
+        <section id="sec-system" class="hidden">
+          <div class="kpi-row" id="sysKpiRow"></div>
+
+          <div class="grid-equal">
+            <div class="card" style="margin-bottom:0;">
+              <div class="card-head">
+                <div>
+                  <div class="card-title">Statistik Tabel Database (SQLite WAL)</div>
+                  <div class="card-sub">Jumlah baris aktif pada penyimpanan lokal</div>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table id="sysTableCounts">
+                  <thead><tr><th>Nama Tabel / Entitas</th><th>Jumlah Baris</th></tr></thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="card" style="margin-bottom:0;">
+              <div class="card-head">
+                <div>
+                  <div class="card-title">Matriks Kurikulum & Tier Jenjang</div>
+                  <div class="card-sub">Konfigurasi kelas dan gelar gamifikasi per tahap</div>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table id="sysStageMatrix">
+                  <thead><tr><th>Jenjang</th><th>Rentang Kelas</th><th>4 Tingkatan Tier</th></tr></thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- SLIDE-OVER DRAWER (USER DETAIL / SESSION REVIEW / IMAGE PREVIEW) -->
+  <div id="drawerBackdrop" class="drawer-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="drawer">
+      <div class="drawer-head">
+        <h2 id="drawerTitle" style="font-size:16px;">Detail</h2>
+        <button id="btnCloseDrawer" class="btn sm">✕ Tutup</button>
+      </div>
+      <div id="drawerBody" class="drawer-body"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    const KEY_STORAGE = 'nalarin_admin_key';
+    const THEME_STORAGE = 'nalarin_admin_theme';
+
+    const SECTION_META = {
+      overview: { group: 'Analitik & Utama', title: 'Ringkasan Eksekutif' },
+      users: { group: 'Analitik & Utama', title: 'Pengguna & Privasi (UU PDP)' },
+      sessions: { group: 'Analitik & Utama', title: 'Sesi & Evaluasi Tes' },
+      curriculum: { group: 'Konten & Kurikulum', title: '5 Tier (55 Level) & Adaptive Engine D1–D4' },
+      questions: { group: 'Konten & Kurikulum', title: 'Bank Soal & Generator' },
+      drawings: { group: 'Konten & Kurikulum', title: 'Galeri Gambar Proyektif' },
+      gamification: { group: 'Konten & Kurikulum', title: 'Gamifikasi & Ledger EXP' },
+      system: { group: 'Infrastruktur', title: 'Sistem & Konfigurasi' },
+    };
+
+    let activeSection = 'overview';
+    let cachedUsers = [];
+    let cachedSessions = [];
+
+    // Theme setup
+    function applyTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      localStorage.setItem(THEME_STORAGE, theme);
+      const btn = document.getElementById('btnTheme');
+      if (btn) btn.textContent = theme === 'dark' ? '☀️ Terang' : '🌙 Gelap';
+    }
+    applyTheme(localStorage.getItem(THEME_STORAGE) || 'light');
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => t.classList.add('hidden'), 2800);
+    }
+
+    function esc(val) {
+      return String(val ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function fmtDate(iso) {
+      if (!iso) return '-';
+      const d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return iso;
+      return d.toLocaleString('id-ID', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+    }
+
+    function fmtBytes(bytes) {
+      if (!bytes) return '0 B';
+      if (bytes < 1024) return bytes + ' B';
+      if (bytes < 1048576) return (bytes / 1024).toFixed(1) + ' KB';
+      return (bytes / 1048576).toFixed(2) + ' MB';
+    }
+
+    function getKey() {
+      return sessionStorage.getItem(KEY_STORAGE) || '';
+    }
+
+    async function adminFetch(url, opts = {}) {
+      const res = await fetch(url, {
+        ...opts,
+        headers: {
+          'X-Admin-Key': getKey(),
+          ...(opts.headers || {}),
+        },
+      });
+      if (res.status === 401 || res.status === 503) {
+        const body = await res.json().catch(() => ({}));
+        throw new Error(body?.error?.message || 'Akses admin ditolak.');
+      }
+      if (!res.ok) {
+        const body = await res.json().catch(() => ({}));
+        throw new Error(body?.error?.message || `Permintaan gagal (${res.status}).`);
+      }
+      return res;
+    }
+
+    function consentBadge(status) {
+      if (status === 'GRANTED') return '<span class="badge ok">✓ GRANTED</span>';
+      if (status === 'NOT_REQUIRED') return '<span class="badge">Dewasa</span>';
+      return '<span class="badge warn">⏳ PENDING</span>';
+    }
+
+    // Drawer helpers
+    function openDrawer(title, html) {
+      document.getElementById('drawerTitle').textContent = title;
+      document.getElementById('drawerBody').innerHTML = html;
+      document.getElementById('drawerBackdrop').classList.remove('hidden');
+    }
+    function closeDrawer() {
+      document.getElementById('drawerBackdrop').classList.add('hidden');
+    }
+
+    // Section Navigation
+    function switchSection(sec) {
+      if (!SECTION_META[sec]) return;
+      activeSection = sec;
+      document.querySelectorAll('.nav-btn').forEach((b) => {
+        b.classList.toggle('active', b.dataset.section === sec);
+      });
+      Object.keys(SECTION_META).forEach((k) => {
+        document.getElementById('sec-' + k).classList.toggle('hidden', k !== sec);
+      });
+      document.getElementById('pageBreadcrumb').textContent = SECTION_META[sec].group;
+      document.getElementById('pageTitle').textContent = SECTION_META[sec].title;
+      document.getElementById('sidebar').classList.remove('open');
+
+      if (sec === 'users') loadUsers();
+      if (sec === 'sessions') loadSessions();
+      if (sec === 'curriculum') loadCurriculumPhase1();
+      if (sec === 'questions' && !document.getElementById('questionsOutput').innerHTML) loadQuestionsPreview();
+      if (sec === 'drawings') loadDrawings();
+      if (sec === 'gamification') loadGamification();
+      if (sec === 'system') loadSystem();
+    }
+    window.switchSection = switchSection;
+
+    // 1. Load Overview + Counts
+    async function loadOverview() {
+      const [ovRes, drwRes] = await Promise.all([
+        adminFetch('/api/v1/admin/overview'),
+        adminFetch('/api/v1/admin/drawings'),
+      ]);
+      const ov = await ovRes.json();
+      const drw = await drwRes.json();
+
+      document.getElementById('navUsersCount').textContent = ov.kpi.totalUsers;
+      document.getElementById('navSessionsCount').textContent = ov.kpi.totalSessions;
+      document.getElementById('navDrawingsCount').textContent = drw.drawings.length;
+
+      const onboardPct = ov.kpi.totalUsers > 0 ? Math.round((ov.kpi.completedOnboarding / ov.kpi.totalUsers) * 100) : 0;
+
+      const kpis = [
+        { label: 'Total Pengguna', val: ov.kpi.totalUsers, foot: `${ov.kpi.completedOnboarding} selesai onboarding (${onboardPct}%)` },
+        { label: 'Sesi Latihan Selesai', val: ov.kpi.totalSessions, foot: `Tingkat kelulusan ${ov.kpi.overallPassRate ?? 0}%` },
+        { label: 'Rata-rata Skor', val: `${ov.kpi.avgScore}%`, foot: 'Akurasi lintas 4 kategori tes' },
+        { label: 'Consent Wali (UU PDP)', val: ov.kpi.consentGranted ?? 0, foot: `${ov.kpi.consentPending ?? 0} akun anak menunggu persetujuan` },
+        { label: 'Total EXP Terdistribusi', val: (ov.kpi.totalExpAwarded ?? 0).toLocaleString('id-ID'), foot: 'Tercatat di ledger exp_events' },
+      ];
+      document.getElementById('kpiRow').innerHTML = kpis.map((k) => `
+        <div class="kpi-card">
+          <div class="kpi-head"><span>${esc(k.label)}</span></div>
+          <div class="kpi-value">${esc(k.val)}</div>
+          <div class="kpi-foot">${esc(k.foot)}</div>
+        </div>
+      `).join('');
+
+      // Cohort Matrix
+      const totalU = Math.max(1, ov.kpi.totalUsers);
+      const stageLabels = { SD: 'Kelas 1–6', SMP: 'Kelas 7–9', SMA: 'Kelas 10–12', KULIAH: 'Mahasiswa', KERJA: 'Profesional' };
+      document.getElementById('cohortStrip').innerHTML = ['SD', 'SMP', 'SMA', 'KULIAH', 'KERJA'].map((st) => {
+        const count = ov.usersByStage[st] || 0;
+        const pct = ov.kpi.totalUsers > 0 ? Math.round((count / totalU) * 100) : 0;
+        return `
+          <div class="cohort-cell">
+            <span class="cohort-stage">${st}</span>
+            <div class="cohort-count">${count}</div>
+            <div class="cohort-pct">${stageLabels[st]} · ${pct}%</div>
+            <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
+          </div>
+        `;
+      }).join('');
+
+      // Category Performance
+      const catNames = { COGNITIVE: 'Kognitif & Logika', ACCURACY: 'Ketelitian Kerja', PROJECTIVE: 'Gambar Proyektif', SITUATIONAL: 'Asesmen Situasi' };
+      document.querySelector('#catPerfTable tbody').innerHTML = Object.entries(ov.byCategory).map(([cat, b]) => `
+        <tr>
+          <td><strong>${esc(catNames[cat] || cat)}</strong><div class="mono" style="font-size:11px;color:var(--ink-muted);">${esc(cat)}</div></td>
+          <td class="tabular">${b.totalSessions}</td>
+          <td class="tabular"><strong>${b.avgScore}%</strong></td>
+          <td>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span class="badge ${b.passRate >= 70 ? 'ok' : 'warn'}">${b.passRate}%</span>
+            </div>
+          </td>
+        </tr>
+      `).join('');
+
+      // Daily Activity 7 days
+      const days = Object.entries(ov.dailySessions || {});
+      const maxDay = Math.max(1, ...days.map(([, c]) => c));
+      document.getElementById('dailyChart').innerHTML = days.map(([iso, cnt]) => {
+        const hPct = Math.max(6, Math.round((cnt / maxDay) * 100));
+        const shortLbl = iso.slice(5);
+        return `
+          <div class="day-col">
+            <div class="day-val">${cnt}</div>
+            <div class="day-bar-wrap"><div class="day-bar" style="height:${hPct}%"></div></div>
+            <div class="day-lbl mono">${shortLbl}</div>
+          </div>
+        `;
+      }).join('');
+
+      // Recent Sessions
+      document.querySelector('#recentOverviewTable tbody').innerHTML = ov.recentSessions.length
+        ? ov.recentSessions.slice(0, 8).map((s) => `
+          <tr>
+            <td><strong>${esc(s.displayName)}</strong></td>
+            <td><span class="badge brand">${esc(s.stage)}</span></td>
+            <td>${esc(s.category)} · Lv ${s.level}</td>
+            <td class="tabular"><strong>${Math.round(s.score)}%</strong></td>
+            <td><span class="badge ${s.passed ? 'ok' : 'danger'}">${s.passed ? 'Lulus' : 'Belum'}</span></td>
+            <td><button class="btn sm" onclick="inspectSession('${esc(s.sessionId)}')">Review</button></td>
+          </tr>
+        `).join('')
+        : '<tr><td colspan="6" class="empty-box">Belum ada sesi latihan yang diselesaikan.</td></tr>';
+
+      // Onboarding Funnel
+      const funnel = ov.onboardingFunnel || {};
+      const stepLabels = [
+        ['AGE', 'Input Tahun Lahir'],
+        ['CONSENT', 'Parental Gate & Consent'],
+        ['STAGE', 'Pilih Jenjang'],
+        ['GRADE', 'Pilih Kelas'],
+        ['PROFILE', 'Nama & Avatar'],
+        ['PLACEMENT', 'Tes Penempatan'],
+        ['DONE', 'Onboarding Selesai'],
+      ];
+      document.getElementById('funnelBox').innerHTML = stepLabels.map(([code, label]) => {
+        const cnt = funnel[code] || 0;
+        const pct = ov.kpi.totalUsers > 0 ? Math.round((cnt / totalU) * 100) : 0;
+        return `
+          <div style="margin-bottom:10px;">
+            <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px;">
+              <span><strong>${code}</strong> · ${esc(label)}</span>
+              <span class="mono">${cnt} (${pct}%)</span>
+            </div>
+            <div class="bar-track" style="margin-top:2px;"><div class="bar-fill" style="width:${pct}%"></div></div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // 2. Load Users
+    async function loadUsers() {
+      const params = new URLSearchParams({ limit: '100' });
+      const q = document.getElementById('usrSearch').value.trim();
+      const st = document.getElementById('usrStage').value;
+      const ob = document.getElementById('usrOnboarding').value;
+      const cs = document.getElementById('usrConsent').value;
+      if (q) params.set('search', q);
+      if (st) params.set('stage', st);
+      if (ob) params.set('onboarding', ob);
+      if (cs) params.set('consent', cs);
+
+      const res = await adminFetch('/api/v1/admin/users?' + params.toString());
+      const data = await res.json();
+      cachedUsers = data.users || [];
+
+      const tbody = document.querySelector('#usersTable tbody');
+      if (!cachedUsers.length) {
+        tbody.innerHTML = '<tr><td colspan="7" class="empty-box">Tidak ada pengguna yang cocok dengan filter.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = cachedUsers.map((u) => `
+        <tr>
+          <td>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span style="font-size:18px;">${esc(u.avatarId || '👤')}</span>
+              <div>
+                <strong>${esc(u.displayName)}</strong>
+                <div class="mono" style="font-size:11px;color:var(--ink-muted);">${esc(u.id.slice(0, 12))}…</div>
+              </div>
+            </div>
+          </td>
+          <td><span class="badge brand">${esc(u.stage)}</span> ${u.grade ? `<span class="mono" style="font-size:12px;">Kls ${u.grade}</span>` : ''}</td>
+          <td>${consentBadge(u.consentStatus)}</td>
+          <td><span class="badge ${u.onboardingStep === 'DONE' ? 'ok' : ''}">${esc(u.onboardingStep)}</span></td>
+          <td><strong>Lv ${u.profileLevel}</strong> · ${esc(u.tier || '-')}<div class="mono" style="font-size:11px;color:var(--ink-muted);">${u.totalExp} EXP</div></td>
+          <td class="tabular">${u.streakDays} hr</td>
+          <td>
+            <div style="display:flex;gap:6px;">
+              <button class="btn sm" onclick="inspectUser('${esc(u.id)}')">Detail</button>
+              <button class="btn sm danger" onclick="removeUser('${esc(u.id)}', '${esc(u.displayName)}')">Hapus</button>
+            </div>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    async function inspectUser(userId) {
+      try {
+        const res = await adminFetch('/api/v1/admin/users/' + encodeURIComponent(userId));
+        const d = await res.json();
+        const u = d.user;
+        const p = d.progress.profile;
+
+        const lvlRows = (d.levelProgress || []).map((lp) => `
+          <tr>
+            <td>${esc(lp.stage)}</td>
+            <td>${esc(lp.category)}</td>
+            <td>Lv ${lp.level}</td>
+            <td>${Math.round(lp.bestScore)}%</td>
+            <td>${'⭐'.repeat(lp.stars) || '-'}</td>
+            <td>${lp.attempts}x</td>
+          </tr>
+        `).join('');
+
+        openDrawer(`Profil Pengguna — ${u.displayName}`, `
+          <div class="kv-grid">
+            <div class="kv-box"><span>UUID Pengguna</span><strong class="mono">${esc(u.id)}</strong></div>
+            <div class="kv-box"><span>Tahun Lahir & Jenjang</span><strong>${u.birthYear || '-'} · ${esc(u.stage)} ${u.grade ? '(Kls ' + u.grade + ')' : ''}</strong></div>
+            <div class="kv-box"><span>Consent Orang Tua</span><strong>${esc(u.consentStatus)} ${u.consentMethod ? '(' + esc(u.consentMethod) + ')' : ''}</strong></div>
+            <div class="kv-box"><span>Kode Pemulihan</span><strong>${u.hasRecoveryCode ? 'Aktif (Terenkripsi SHA-256)' : 'Belum dibuat'}</strong></div>
+            <div class="kv-box"><span>Level Profil & Tier</span><strong>Lv ${p.profileLevel} · ${esc(p.tier)} (${p.totalExp} EXP)</strong></div>
+            <div class="kv-box"><span>Streak Harian</span><strong>${p.streakDays} hari berturut-turut</strong></div>
+          </div>
+
+          <h3 style="font-size:13px;margin:16px 0 8px;">Progres Level Tersimpan</h3>
+          ${lvlRows ? `
+            <div class="table-wrap" style="border:1px solid var(--line);border-radius:8px;">
+              <table>
+                <thead><tr><th>Jenjang</th><th>Kategori</th><th>Level</th><th>Skor Terbaik</th><th>Bintang</th><th>Percobaan</th></tr></thead>
+                <tbody>${lvlRows}</tbody>
+              </table>
+            </div>
+          ` : '<div class="empty-box" style="padding:14px;">Belum ada level yang diselesaikan.</div>'}
+
+          <div style="margin-top:20px;padding-top:14px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-size:12px;color:var(--ink-muted);">Hak Hapus Data (UU PDP)</span>
+            <button class="btn danger sm" onclick="removeUser('${esc(u.id)}', '${esc(u.displayName)}')">Hapus Permanen Akun & Gambar</button>
+          </div>
+        `);
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+    window.inspectUser = inspectUser;
+
+    async function removeUser(userId, name) {
+      if (!confirm(`Hapus permanen seluruh data akun "${name}" (${userId}) beserta riwayat tes dan gambar proyektifnya? Tindakan ini tidak dapat dibatalkan.`)) return;
+      try {
+        await adminFetch('/api/v1/admin/users/' + encodeURIComponent(userId), { method: 'DELETE' });
+        closeDrawer();
+        showToast('Data pengguna telah dihapus permanen.');
+        await Promise.all([loadOverview(), loadUsers()]);
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+    window.removeUser = removeUser;
+
+    // 3. Load Sessions & Review
+    async function loadSessions() {
+      const params = new URLSearchParams({ limit: '100' });
+      const q = document.getElementById('sesSearch').value.trim();
+      const purpose = document.getElementById('sesPurpose').value;
+      const st = document.getElementById('sesStage').value;
+      const cat = document.getElementById('sesCategory').value;
+      const passed = document.getElementById('sesPassed').value;
+      if (q) params.set('search', q);
+      if (purpose) params.set('purpose', purpose);
+      if (st) params.set('stage', st);
+      if (cat) params.set('category', cat);
+      if (passed) params.set('passed', passed);
+
+      const res = await adminFetch('/api/v1/admin/sessions?' + params.toString());
+      const data = await res.json();
+      cachedSessions = data.sessions || [];
+
+      const tbody = document.querySelector('#sessionsTable tbody');
+      if (!cachedSessions.length) {
+        tbody.innerHTML = '<tr><td colspan="8" class="empty-box">Tidak ada sesi tes yang cocok dengan filter.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = cachedSessions.map((s) => `
+        <tr>
+          <td class="mono" style="font-size:12px;">${esc(fmtDate(s.submittedAt))}</td>
+          <td><strong>${esc(s.displayName)}</strong></td>
+          <td><span class="badge brand">${esc(s.stage)}</span></td>
+          <td>${esc(s.category)} · <strong>Lv ${s.level}</strong></td>
+          <td>
+            <span class="badge ${s.passed ? 'ok' : 'danger'}">${Math.round(s.score)}% · ${s.passed ? 'Lulus' : 'Belum'}</span>
+          </td>
+          <td class="mono" style="font-size:12px;">${s.durationSec}d</td>
+          <td class="mono" style="color:var(--ok);font-weight:600;">+${s.gainedExp}</td>
+          <td><button class="btn sm" onclick="inspectSession('${esc(s.sessionId)}')">Inspeksi Soal</button></td>
+        </tr>
+      `).join('');
+    }
+
+    async function inspectSession(sessionId) {
+      try {
+        const res = await adminFetch('/api/v1/admin/sessions/' + encodeURIComponent(sessionId) + '/review');
+        const d = await res.json();
+        const itemsHtml = (d.items || []).map((it, idx) => `
+          <div class="q-card" style="padding:12px;margin-bottom:10px;">
+            <div class="q-meta">
+              <span>Butir #${idx + 1}</span>
+              <span class="badge ${it.isCorrect ? 'ok' : 'danger'}">${it.isCorrect ? '✓ Benar' : '✕ Kurang Tepat'} ${it.responseTimeMs ? `· ${(it.responseTimeMs / 1000).toFixed(1)}d` : ''}</span>
+            </div>
+            <div style="font-weight:600;margin-bottom:8px;">${esc(it.promptText)}</div>
+            <div style="font-size:12px;margin-bottom:4px;">Jawaban Peserta: <strong>${esc(it.userAnswer || '(Kosong)')}</strong></div>
+            ${it.correctAnswer ? `<div style="font-size:12px;color:var(--ok);margin-bottom:6px;">Kunci Jawaban: <strong>${esc(it.correctAnswer)}</strong></div>` : ''}
+            ${it.explanation ? `<div class="q-exp">${esc(it.explanation)}</div>` : ''}
+          </div>
+        `).join('');
+
+        openDrawer(`Evaluasi Sesi — ${d.displayName}`, `
+          <div class="kv-grid">
+            <div class="kv-box"><span>ID Sesi</span><strong class="mono">${esc(d.sessionId)}</strong></div>
+            <div class="kv-box"><span>Jenjang & Kategori</span><strong>${esc(d.stage)} · ${esc(d.category)} (Lv ${d.level})</strong></div>
+            <div class="kv-box"><span>Skor & Status</span><strong>${d.result ? Math.round(d.result.score) + '%' : '-'} (${d.result?.passed ? 'Lulus' : 'Belum Lulus'})</strong></div>
+            <div class="kv-box"><span>Perolehan EXP</span><strong>+${d.result?.gainedExp ?? 0} EXP (${d.result?.stars ?? 0} ⭐)</strong></div>
+          </div>
+          ${d.result?.insight ? `
+            <div class="q-exp" style="margin-bottom:16px;">
+              <strong>${esc(d.result.insight.title)}</strong><br/>
+              ${esc(d.result.insight.summary)}
+            </div>
+          ` : ''}
+          <h3 style="font-size:13px;margin-bottom:10px;">Rincian Jawaban (${d.items.length} Butir)</h3>
+          ${itemsHtml || '<div class="empty-box">Rincian butir soal tidak tersedia untuk sesi penempatan.</div>'}
+        `);
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+    window.inspectSession = inspectSession;
+
+    // 4. Load Question Bank Preview
+    async function loadQuestionsPreview() {
+      const params = new URLSearchParams({
+        stage: document.getElementById('qStage').value,
+        category: document.getElementById('qCategory').value,
+        level: document.getElementById('qLevel').value,
+        count: document.getElementById('qCount').value,
+      });
+      const seed = document.getElementById('qSeed').value.trim();
+      if (seed) params.set('seed', seed);
+
+      const out = document.getElementById('questionsOutput');
+      out.innerHTML = '<div class="empty-box">Menyusun paket soal...</div>';
+      try {
+        const res = await adminFetch('/api/v1/admin/questions/preview?' + params.toString());
+        const data = await res.json();
+        document.getElementById('qMetaBanner').textContent =
+          `Paket Aktif → Stage: ${data.stage} | Kategori: ${data.category} | Level: ${data.level} | Seed: "${data.seed}"`;
+
+        out.innerHTML = data.questions.map((q, idx) => {
+          const opts = (q.options || []).map((o, i) => {
+            const isAns = o === q.correctAnswer;
+            return `<div class="q-opt ${isAns ? 'correct' : ''}"><strong>${String.fromCharCode(65 + i)}.</strong> ${esc(o)}</div>`;
+          }).join('');
+          const img = q.imageUrl
+            ? `<img src="${esc(q.imageUrl)}" alt="Aset soal" style="max-height:220px;border-radius:8px;border:1px solid var(--line);margin-bottom:10px;display:block;" />`
+            : '';
+          return `
+            <div class="q-card">
+              <div class="q-meta">
+                <span class="mono">#${idx + 1} · ${esc(q.type)}</span>
+                <span>${q.timeLimitSeconds ? `⏱ Batas waktu: ${q.timeLimitSeconds} detik` : 'Tanpa batas waktu ketat'}</span>
+              </div>
+              ${img}
+              <div class="q-prompt">${esc(q.promptText)}</div>
+              ${opts ? `<div class="q-opts">${opts}</div>` : ''}
+              ${q.explanation ? `<div class="q-exp"><strong>Pembahasan:</strong> ${esc(q.explanation)}</div>` : ''}
+            </div>
+          `;
+        }).join('');
+      } catch (err) {
+        out.innerHTML = `<div class="alert-err">${esc(err.message)}</div>`;
+      }
+    }
+
+    // 5. Load Drawings Gallery
+    async function loadDrawings() {
+      const gallery = document.getElementById('drawingsGallery');
+      const res = await adminFetch('/api/v1/admin/drawings');
+      const data = await res.json();
+      document.getElementById('navDrawingsCount').textContent = data.drawings.length;
+
+      if (!data.drawings.length) {
+        gallery.innerHTML = '<div class="empty-box" style="grid-column:1/-1;">Belum ada gambar proyektif yang diunggah peserta.</div>';
+        return;
+      }
+
+      gallery.innerHTML = '';
+      for (const d of data.drawings) {
+        const card = document.createElement('div');
+        card.className = 'draw-item';
+        card.innerHTML = `
+          <div class="draw-thumb"><span style="font-size:12px;color:var(--ink-muted);">Memuat...</span></div>
+          <div class="draw-body">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span class="badge brand">Level ${d.level ?? '?'}</span>
+              <span class="mono" style="font-size:11px;color:var(--ink-muted);">${fmtBytes(d.sizeBytes)}</span>
+            </div>
+            <div class="mono" style="font-size:11px;color:var(--ink-secondary);word-break:break-all;">${esc(d.fileName)}</div>
+            <div class="draw-actions">
+              <span style="font-size:11px;color:var(--ink-muted);">${esc(fmtDate(d.modifiedAt))}</span>
+              <button class="btn sm danger" data-del="${esc(d.fileName)}">Hapus</button>
+            </div>
+          </div>
+        `;
+        gallery.appendChild(card);
+
+        const thumb = card.querySelector('.draw-thumb');
+        adminFetch('/api/v1/admin/drawings/' + encodeURIComponent(d.fileName))
+          .then((r) => r.blob())
+          .then((blob) => {
+            const objUrl = URL.createObjectURL(blob);
+            thumb.innerHTML = `<img src="${objUrl}" alt="${esc(d.fileName)}" />`;
+            thumb.onclick = () => openDrawer('Pratinjau Gambar Proyektif', `
+              <div style="background:#FFF;border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:14px;text-align:center;">
+                <img src="${objUrl}" alt="${esc(d.fileName)}" style="max-width:100%;max-height:65vh;object-fit:contain;" />
+              </div>
+              <div class="kv-grid">
+                <div class="kv-box"><span>Nama File</span><strong class="mono">${esc(d.fileName)}</strong></div>
+                <div class="kv-box"><span>Ukuran & Waktu</span><strong>${fmtBytes(d.sizeBytes)} · ${esc(fmtDate(d.modifiedAt))}</strong></div>
+              </div>
+              <p style="font-size:12px;color:var(--ink-muted);">Catatan: Sesuai pedoman etika aplikasi, karya gambar proyektif digunakan sebagai latihan ekspresi visual dan tidak dinilai benar/salah secara otomatis.</p>
+            `);
+          })
+          .catch(() => {
+            thumb.innerHTML = '<span style="font-size:12px;color:var(--danger);">Gagal memuat</span>';
+          });
+
+        card.querySelector('[data-del]').addEventListener('click', async () => {
+          if (!confirm(`Hapus file gambar "${d.fileName}"?`)) return;
+          try {
+            await adminFetch('/api/v1/admin/drawings/' + encodeURIComponent(d.fileName), { method: 'DELETE' });
+            showToast('Gambar proyektif dihapus.');
+            loadDrawings();
+          } catch (err) {
+            showToast(err.message);
+          }
+        });
+      }
+    }
+
+    // 6. Load Gamification
+    async function loadGamification() {
+      const res = await adminFetch('/api/v1/admin/gamification');
+      const g = await res.json();
+
+      const srcLabels = {
+        CORRECT_ANSWERS: 'Jawaban Benar Soal Baru',
+        LEVEL_PASS_BONUS: 'Bonus Kelulusan Level Pertama',
+        PARTICIPATION: 'Partisipasi Situasi / Proyektif',
+        REPEAT_PRACTICE: 'Latihan Ulang (Dibatasi Cap Harian)',
+      };
+      document.querySelector('#expSourceTable tbody').innerHTML = g.bySource.length
+        ? g.bySource.map((s) => `
+          <tr>
+            <td><strong>${esc(srcLabels[s.source] || s.source)}</strong><div class="mono" style="font-size:11px;color:var(--ink-muted);">${esc(s.source)}</div></td>
+            <td class="tabular">${s.eventCount}</td>
+            <td class="mono" style="font-weight:600;color:var(--ok);">+${s.totalExp.toLocaleString('id-ID')} EXP</td>
+          </tr>
+        `).join('')
+        : '<tr><td colspan="3" class="empty-box">Belum ada transaksi EXP.</td></tr>';
+
+      const c = g.config;
+      document.getElementById('expConfigBox').innerHTML = `
+        <div class="kv-grid" style="margin-bottom:0;">
+          <div class="kv-box"><span>EXP per Jawaban Benar</span><strong class="mono">+${c.perCorrect} EXP</strong></div>
+          <div class="kv-box"><span>Bonus Lulus Level (≥${c.passThresholdPct}%)</span><strong class="mono">+${c.passBonus} EXP</strong></div>
+          <div class="kv-box"><span>Ambang Bintang (2⭐ / 3⭐)</span><strong class="mono">${c.twoStarPct}% / ${c.threeStarPct}%</strong></div>
+          <div class="kv-box"><span>Batas Harian Latihan Ulang</span><strong class="mono">${c.repeatDailyCap} EXP / hari</strong></div>
+          <div class="kv-box"><span>Partisipasi Proyektif / Situasi</span><strong class="mono">+${c.participation.PROJECTIVE} / +${c.participation.SITUATIONAL} EXP</strong></div>
+          <div class="kv-box"><span>Kurva Naik Level Profil</span><strong class="mono">${c.curve.base} + (${c.curve.step} × Lv)</strong></div>
+        </div>
+      `;
+
+      document.querySelector('#leaderboardTable tbody').innerHTML = g.leaderboard.length
+        ? g.leaderboard.map((u, i) => `
+          <tr>
+            <td class="mono"><strong>#${i + 1}</strong></td>
+            <td><strong>${esc(u.displayName)}</strong></td>
+            <td><span class="badge brand">${esc(u.stage)}</span></td>
+            <td>Lv ${u.profileLevel} · ${esc(u.tier)}</td>
+            <td class="mono"><strong>${u.totalExp.toLocaleString('id-ID')}</strong></td>
+            <td class="tabular">${u.streakDays} hr</td>
+          </tr>
+        `).join('')
+        : '<tr><td colspan="6" class="empty-box">Belum ada peserta dengan EXP.</td></tr>';
+
+      document.querySelector('#expLedgerTable tbody').innerHTML = g.recentEvents.length
+        ? g.recentEvents.map((e) => `
+          <tr>
+            <td><strong>${esc(e.displayName)}</strong></td>
+            <td class="mono" style="font-size:11px;">${esc(e.source)}</td>
+            <td class="mono" style="color:var(--ok);font-weight:600;">+${e.amount}</td>
+            <td class="mono" style="font-size:11px;color:var(--ink-muted);">${esc(fmtDate(e.createdAt))}</td>
+          </tr>
+        `).join('')
+        : '<tr><td colspan="4" class="empty-box">Ledger masih kosong.</td></tr>';
+    }
+
+    // 7. Load System Info
+    async function loadSystem() {
+      const res = await adminFetch('/api/v1/admin/system');
+      const sys = await res.json();
+
+      const upMin = Math.floor(sys.uptimeSeconds / 60);
+      document.getElementById('sysKpiRow').innerHTML = [
+        { label: 'Status Layanan', val: 'ONLINE', foot: `${sys.service} (${sys.env})` },
+        { label: 'Runtime & Memori', val: fmtBytes(sys.memoryRssBytes), foot: `Node ${sys.nodeVersion} · Uptime ${upMin} mnt` },
+        { label: 'Ukuran Database SQLite', val: fmtBytes(sys.storage.dbSizeBytes), foot: 'Mode jurnal WAL aktif' },
+        { label: 'Penyimpanan Gambar', val: fmtBytes(sys.storage.drawingsBytes), foot: `${sys.storage.drawingsCount} file PNG tersimpan` },
+      ].map((k) => `
+        <div class="kpi-card">
+          <div class="kpi-head"><span>${esc(k.label)}</span></div>
+          <div class="kpi-value">${esc(k.val)}</div>
+          <div class="kpi-foot">${esc(k.foot)}</div>
+        </div>
+      `).join('');
+
+      const tblLabels = {
+        users: 'users (Akun Peserta)',
+        activeTokens: 'auth_tokens (Sesi Token Aktif)',
+        testSessions: 'test_sessions (Sesi Tes)',
+        sessionAnswers: 'session_answers (Butir Jawaban)',
+        expEvents: 'exp_events (Ledger Gamifikasi)',
+        levelProgressRows: 'user_level_progress (Rekor Level)',
+      };
+      document.querySelector('#sysTableCounts tbody').innerHTML = Object.entries(sys.tableCounts).map(([k, v]) => `
+        <tr>
+          <td class="mono">${esc(tblLabels[k] || k)}</td>
+          <td class="mono"><strong>${Number(v).toLocaleString('id-ID')}</strong></td>
+        </tr>
+      `).join('');
+
+      document.querySelector('#sysStageMatrix tbody').innerHTML = sys.stageMatrix.map((m) => `
+        <tr>
+          <td><span class="badge brand">${esc(m.stage)}</span> <strong>${esc(m.label)}</strong></td>
+          <td>${m.grades.length ? 'Kelas ' + m.grades.join(', ') : esc(m.sub)}</td>
+          <td style="font-size:12px;">${m.tiers.map(esc).join(' → ')}</td>
+        </tr>
+      `).join('');
+    }
+
+    // 7B. Load Phase 1 Curriculum & Adaptive Engine
+    let cachedP1Levels = [];
+    let cachedP1Tiers = {};
+    function renderP1LevelsTable() {
+      const tf = Number(document.getElementById('p1TierFilter').value || 0);
+      const list = tf ? cachedP1Levels.filter((l) => l.tierId === tf) : cachedP1Levels;
+      document.querySelector('#p1LevelsTable tbody').innerHTML = list.map((lv) => {
+        const dist = (lv.categoryWeights || []).map((w) => `${w.category}(${w.weight})`).join(', ');
+        return `
+          <tr>
+            <td class="mono"><strong>Lv ${lv.levelId}</strong> ${lv.isBossLevel ? '<span class="badge warn">BOSS</span>' : ''}</td>
+            <td><span class="badge brand">T${lv.tierId} · ${esc(cachedP1Tiers[lv.tierId] || '')}</span></td>
+            <td>${esc(lv.title)}</td>
+            <td class="tabular">${lv.questionCount}</td>
+            <td class="mono" style="font-size:11px;">${esc(dist)}</td>
+            <td class="mono">${esc(lv.minDifficulty)}–${esc(lv.maxDifficulty)}</td>
+            <td class="tabular"><strong>≥${lv.minPassAccuracyPct}%</strong></td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    async function loadCurriculumPhase1() {
+      const res = await adminFetch('/api/v1/admin/curriculum');
+      const data = await res.json();
+
+      const ac = data.adaptiveConfig;
+      document.getElementById('acVersion').value = ac.configVersion;
+      document.getElementById('acMinValid').value = ac.minValidAnswers;
+      document.getElementById('acPromote').value = ac.promoteThresholdPct;
+      document.getElementById('acRemedial').value = ac.remedialThresholdPct;
+      document.getElementById('acWindow').value = ac.windowSize;
+      document.getElementById('acCooldown').value = ac.cooldownAnswersAfterChange;
+
+      document.querySelector('#p1CategoriesTable tbody').innerHTML = (data.categories || []).map((c) => `
+        <tr>
+          <td class="mono"><strong>${esc(c.code)}</strong></td>
+          <td>${esc(c.name)}</td>
+          <td>${c.isMainPath ? '<span class="badge ok">Utama (55 Lv)</span>' : '<span class="badge">Eksperimental</span>'}</td>
+        </tr>
+      `).join('');
+
+      cachedP1Tiers = {};
+      (data.tiers || []).forEach((t) => { cachedP1Tiers[t.tierId] = t.name; });
+      cachedP1Levels = data.levels || [];
+      renderP1LevelsTable();
+
+      const logs = data.recentAdaptiveLogs || [];
+      document.querySelector('#p1AdaptiveLogsTable tbody').innerHTML = logs.length
+        ? logs.map((l) => `
+          <tr>
+            <td class="mono" style="font-size:11px;">${esc(fmtDate(l.evaluatedAt))}</td>
+            <td class="mono" style="font-size:11px;">${esc(String(l.userId).slice(0, 10))}…</td>
+            <td class="mono"><strong>${esc(l.category)}</strong></td>
+            <td class="mono">${esc(l.previousDifficulty)} → <strong>${esc(l.newDifficulty)}</strong></td>
+            <td class="tabular">${l.accuracyPct}% (${l.correctAnswers}/${l.totalValidAnswers})</td>
+            <td><span class="badge ${l.previousDifficulty !== l.newDifficulty ? 'brand' : ''}">${esc(l.decisionCode)}</span></td>
+            <td class="mono" style="font-size:11px;">${esc(l.configVersion)}</td>
+          </tr>
+        `).join('')
+        : '<tr><td colspan="7" class="empty-box">Belum ada evaluasi adaptive yang tercatat.</td></tr>';
+    }
+
+    // CSV Export Helper
+    function downloadCsv(filename, headers, rows) {
+      const escapeCsv = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const content = [headers.map(escapeCsv).join(','), ...rows.map((r) => r.map(escapeCsv).join(','))].join('\n');
+      const blob = new Blob([content], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      a.click();
+    }
+
+    // Boot / Refresh All Active Data
+    async function bootConsole() {
+      const loginView = document.getElementById('loginView');
+      const consoleView = document.getElementById('consoleView');
+      const loginErr = document.getElementById('loginErr');
+      const dashErr = document.getElementById('dashErr');
+      loginErr.classList.add('hidden');
+      dashErr.classList.add('hidden');
+
+      try {
+        await loadOverview();
+        if (activeSection !== 'overview') {
+          switchSection(activeSection);
+        }
+        document.getElementById('lastUpdated').textContent =
+          'Sinkron: ' + new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        loginView.classList.add('hidden');
+        consoleView.classList.remove('hidden');
+      } catch (err) {
+        if (consoleView.classList.contains('hidden')) {
+          loginErr.textContent = err.message;
+          loginErr.classList.remove('hidden');
+        } else {
+          dashErr.textContent = err.message;
+          dashErr.classList.remove('hidden');
+        }
+      }
+    }
+
+    // Event bindings
+    document.getElementById('loginForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const key = document.getElementById('adminKeyInput').value.trim();
+      if (!key) {
+        const loginErr = document.getElementById('loginErr');
+        loginErr.textContent = 'Masukkan ADMIN_KEY terlebih dahulu.';
+        loginErr.classList.remove('hidden');
+        return;
+      }
+      sessionStorage.setItem(KEY_STORAGE, key);
+      bootConsole();
+    });
+
+    document.getElementById('btnRefresh').addEventListener('click', () => {
+      bootConsole();
+      showToast('Data diperbarui.');
+    });
+
+    document.getElementById('btnTheme').addEventListener('click', () => {
+      const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      applyTheme(next);
+    });
+
+    document.getElementById('btnLogout').addEventListener('click', () => {
+      sessionStorage.removeItem(KEY_STORAGE);
+      document.getElementById('consoleView').classList.add('hidden');
+      document.getElementById('loginView').classList.remove('hidden');
+      document.getElementById('adminKeyInput').value = '';
+    });
+
+    document.getElementById('btnMobileMenu').addEventListener('click', () => {
+      document.getElementById('sidebar').classList.toggle('open');
+    });
+
+    document.querySelectorAll('.nav-btn').forEach((btn) => {
+      btn.addEventListener('click', () => switchSection(btn.dataset.section));
+    });
+
+    document.getElementById('btnFilterUsers').addEventListener('click', loadUsers);
+    document.getElementById('usrSearch').addEventListener('keydown', (e) => { if (e.key === 'Enter') loadUsers(); });
+
+    document.getElementById('btnFilterSessions').addEventListener('click', loadSessions);
+    document.getElementById('sesSearch').addEventListener('keydown', (e) => { if (e.key === 'Enter') loadSessions(); });
+
+    document.getElementById('btnGenerateQuestions').addEventListener('click', loadQuestionsPreview);
+    document.getElementById('p1TierFilter').addEventListener('change', renderP1LevelsTable);
+    document.getElementById('adaptiveConfigForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      try {
+        await adminFetch('/api/v1/admin/curriculum/adaptive-config', {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            configVersion: document.getElementById('acVersion').value.trim(),
+            minValidAnswers: Number(document.getElementById('acMinValid').value),
+            promoteThresholdPct: Number(document.getElementById('acPromote').value),
+            remedialThresholdPct: Number(document.getElementById('acRemedial').value),
+            windowSize: Number(document.getElementById('acWindow').value),
+            cooldownAnswersAfterChange: Number(document.getElementById('acCooldown').value),
+          }),
+        });
+        showToast('Konfigurasi Adaptive Engine berhasil diperbarui.');
+        loadCurriculumPhase1();
+      } catch (err) {
+        showToast(err.message);
+      }
+    });
+
+    document.getElementById('btnExportUsers').addEventListener('click', () => {
+      if (!cachedUsers.length) return showToast('Tidak ada data pengguna untuk diekspor.');
+      downloadCsv(
+        `nalarin-users-${new Date().toISOString().slice(0, 10)}.csv`,
+        ['ID', 'Nama', 'Jenjang', 'Kelas', 'Consent', 'Onboarding', 'EXP', 'Level', 'Tier', 'Streak'],
+        cachedUsers.map((u) => [u.id, u.displayName, u.stage, u.grade ?? '', u.consentStatus, u.onboardingStep, u.totalExp, u.profileLevel, u.tier, u.streakDays]),
+      );
+    });
+
+    document.getElementById('btnExportSessions').addEventListener('click', () => {
+      if (!cachedSessions.length) return showToast('Tidak ada data sesi untuk diekspor.');
+      downloadCsv(
+        `nalarin-sessions-${new Date().toISOString().slice(0, 10)}.csv`,
+        ['SessionID', 'Waktu', 'Pengguna', 'Jenjang', 'Kategori', 'Level', 'Skor', 'Lulus', 'DurasiDetik', 'EXP'],
+        cachedSessions.map((s) => [s.sessionId, s.submittedAt, s.displayName, s.stage, s.category, s.level, s.score, s.passed, s.durationSec, s.gainedExp]),
+      );
+    });
+
+    document.getElementById('btnCloseDrawer').addEventListener('click', closeDrawer);
+    document.getElementById('drawerBackdrop').addEventListener('click', (e) => {
+      if (e.target.id === 'drawerBackdrop') closeDrawer();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeDrawer();
+    });
+
+    if (getKey()) bootConsole();
+  </script>
+</body>
+</html>
