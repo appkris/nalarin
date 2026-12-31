@@ -883,7 +883,7 @@ app.get('/api/v1/admin/curriculum/preview', requireAdmin, (req, res) => {
   }
 });
 
-if (require.main === module || Boolean(process.env.PORT)) {
+if (require.main === module || process.env.NODE_ENV === 'production' || Boolean(process.env.PORT)) {
   const port = process.env.PORT || 3000;
   app.listen(port, () => {
     console.log(`appvkotest-backend running on port ${port}`);
